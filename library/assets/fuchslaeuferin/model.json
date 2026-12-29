@@ -1,0 +1,73 @@
+{
+  "triangles": 10638,
+  "bones": 47,
+  "materials": [
+    "cloth",
+    "eye",
+    "glow",
+    "gold",
+    "hair",
+    "leather",
+    "matte",
+    "metal",
+    "skin"
+  ],
+  "size": [
+    1.412,
+    1.64,
+    1.259
+  ],
+  "bytes": 880436,
+  "clips": [
+    {
+      "name": "T-Pose",
+      "duration": 0.033,
+      "loop": true
+    },
+    {
+      "name": "A-Pose",
+      "duration": 0.033,
+      "loop": true
+    },
+    {
+      "name": "Idle",
+      "duration": 3.6,
+      "loop": true
+    },
+    {
+      "name": "Walk",
+      "duration": 0.967,
+      "loop": true
+    },
+    {
+      "name": "Run",
+      "duration": 0.633,
+      "loop": true
+    },
+    {
+      "name": "Attack",
+      "duration": 1.5,
+      "loop": false
+    },
+    {
+      "name": "Jump",
+      "duration": 1.333,
+      "loop": false
+    },
+    {
+      "name": "Wave",
+      "duration": 2.2,
+      "loop": false
+    },
+    {
+      "name": "Hit",
+      "duration": 0.7,
+      "loop": false
+    },
+    {
+      "name": "Death",
+      "duration": 2,
+      "loop": false
+    }
+  ]
+}

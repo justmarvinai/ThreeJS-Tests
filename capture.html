@@ -1,0 +1,16 @@
+<!doctype html>
+<!-- Bare stage for tools/*.mjs (thumbnails, screenshots, comparisons). Dev server only. -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+      #wrap { width: 100vw; height: 100vh; }
+      canvas { display: block; width: 100%; height: 100%; }
+    </style>
+  </head>
+  <body>
+    <div id="wrap"><canvas></canvas></div>
+    <script type="module" src="/src/capture.ts"></script>
+  </body>
+</html>

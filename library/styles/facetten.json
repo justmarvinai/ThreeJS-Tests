@@ -1,0 +1,22 @@
+{
+  "name": "Facetten",
+  "status": "probe",
+  "summary": "Klare Flächen, gemalte Kantenlichter, satte Farben. Low-Poly mit vielen kleinen Details statt weicher Rundungen.",
+  "palette": [
+    { "name": "Fuchs", "hex": "#e2702a" },
+    { "name": "Petrol", "hex": "#1f8a8c" },
+    { "name": "Leinen", "hex": "#e9dcc3" },
+    { "name": "Leder", "hex": "#7d4a2d" },
+    { "name": "Schiefer", "hex": "#6b7489" },
+    { "name": "Moos", "hex": "#6f9a35" },
+    { "name": "Glut", "hex": "#ff8a1f" },
+    { "name": "Gold", "hex": "#f0b23e" }
+  ],
+  "rules": [
+    "Jede Fläche ist flach schattiert und variiert leicht in der Helligkeit.",
+    "Kanten sind gefast, die Fase ist heller als die Fläche.",
+    "Keine Bildtexturen: Farbe sitzt in den Vertices, feine Körnung kommt aus dem Shader.",
+    "Pro Modell eine Leitfarbe, ein Kontrast dazu und eine leuchtende Akzentfarbe.",
+    "Figuren sind 3 bis 4 Köpfe hoch, mit großen Händen, Füßen und Köpfen."
+  ]
+}

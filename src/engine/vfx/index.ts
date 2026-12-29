@@ -1,0 +1,181 @@
+/** Drives all effects of the model on stage from the data in its asset.json. */
+import { Color, Group, Object3D, PointLight, Vector3 } from 'three/webgpu';
+import type { Anchor, AmbientFx, AssetEntry, EventFx } from '../../catalog/types';
+import { u } from '../uniforms';
+import { Debris, Trail, beam, shockwave } from './meshes';
+import { burst, dust, embers, motes, sparkle } from './particles';
+
+interface Shot {
+  object: Object3D;
+  life: number;
+  startedAt: number;
+  fire(at: Vector3): void;
+  update?(dt: number): void;
+}
+
+const v = new Vector3();
+
+export class Vfx {
+  readonly group = new Group();
+  shake = 0;
+  private ambient: ((dt: number) => void)[] = [];
+  private shots = new Map<EventFx, Shot[]>();
+  private trails = new Map<string, { trail: Trail; from: string; to: string }>();
+  private live: Shot[] = [];
+
+  constructor(private asset: AssetEntry, private root: Object3D) {
+    for (const fx of asset.vfx ?? []) this.addAmbient(fx);
+    // build one-shots up front: their shaders compile during loading, not mid-swing
+    for (const list of Object.values(asset.events ?? {})) for (const e of list) this.prepare(e);
+  }
+
+  private locate(at: Anchor, out: Vector3) {
+    if (typeof at !== 'string') return out.fromArray(at);
+    const node = this.root.getObjectByName(at);
+    return node ? node.getWorldPosition(out) : out.set(0, 0, 0);
+  }
+
+  private scaleOf(name?: string) {
+    if (!name) return 1;
+    return this.root.getObjectByName(name)?.scale.y ?? 1;
+  }
+
+  private addAmbient(fx: AmbientFx) {
+    switch (fx.type) {
+      case 'motes': {
+        const e = motes(fx);
+        this.group.add(e.object);
+        break;
+      }
+      case 'embers':
+      case 'sparkle': {
+        const e = fx.type === 'embers' ? embers(fx) : sparkle(fx);
+        this.group.add(e.object);
+        this.ambient.push(() => {
+          this.locate(fx.at, e.origin);
+          e.strength.value = fade(this.scaleOf(fx.scaleBy));
+        });
+        break;
+      }
+      case 'beam': {
+        const b = beam(fx);
+        this.group.add(b.object);
+        this.ambient.push(() => {
+          this.locate(fx.at, b.object.position);
+          b.strength.value = fade(this.scaleOf(fx.scaleBy)) * this.scaleOf(fx.scaleBy);
+          b.object.visible = b.strength.value > 0.01;
+        });
+        break;
+      }
+      case 'light': {
+        const l = new PointLight(new Color(fx.color), fx.intensity, fx.distance ?? 4, 1.8);
+        this.group.add(l);
+        const off = new Vector3().fromArray(fx.offset ?? [0, 0, 0]);
+        this.ambient.push(() => {
+          this.locate(fx.at, l.position).add(off);
+          const t = u.now.value;
+          const f = 1 + (fx.flicker ?? 0) * (Math.sin(t * 11.3) * 0.5 + Math.sin(t * 23.7 + 1) * 0.3 + Math.sin(t * 4.1) * 0.4);
+          const s = this.scaleOf(fx.scaleBy);
+          l.intensity = fx.intensity * f * (fx.scaleBy ? fade(s) * s * s : 1) * u.glow.value * (1 - u.clay.value);
+        });
+        break;
+      }
+    }
+  }
+
+  private make(e: EventFx): Shot | null {
+    switch (e.fx) {
+      case 'burst':
+        return burst(e);
+      case 'dust':
+        return dust(e);
+      case 'shockwave':
+        return shockwave(e.color, e.radius, e.life);
+      case 'debris':
+        return new Debris(e.color, e.count, e.speed, e.size);
+      default:
+        return null;
+    }
+  }
+
+  private prepare(e: EventFx) {
+    if (e.fx === 'trail') {
+      const key = `${e.from}|${e.to}`;
+      if (!this.trails.has(key)) {
+        const trail = new Trail(e.color);
+        this.group.add(trail.mesh);
+        this.trails.set(key, { trail, from: e.from, to: e.to });
+      }
+      return;
+    }
+    const s = this.make(e);
+    if (!s) return;
+    this.group.add(s.object);
+    this.shots.set(e, [s]);
+  }
+
+  private fire(e: EventFx) {
+    if (e.fx === 'shake') {
+      this.shake = Math.max(this.shake, e.amount ?? 0.03);
+      return;
+    }
+    if (e.fx === 'trail') return;
+    const pool = this.shots.get(e)!;
+    let s = pool.find((p) => u.now.value - p.startedAt > p.life);
+    if (!s) {
+      if (pool.length > 3) return;
+      s = this.make(e)!;
+      this.group.add(s.object);
+      pool.push(s);
+    }
+    s.fire(this.locate(e.at, v));
+    this.live.push(s);
+  }
+
+  /** Called with the clip time before and after the frame; fires what lies between. */
+  play(clip: string, from: number, to: number) {
+    const list = this.asset.events?.[clip];
+    for (const { trail } of this.trails.values()) trail.active = false;
+    if (!list) return;
+    for (const e of list) {
+      const crossed = to >= from ? e.t > from && e.t <= to : e.t > from || e.t <= to;
+      if (crossed) this.fire(e);
+      if (e.fx === 'trail' && to >= e.t && to <= e.until) this.trails.get(`${e.from}|${e.to}`)!.trail.active = true;
+    }
+  }
+
+  update(dt: number) {
+    for (const f of this.ambient) f(dt);
+    const a = new Vector3(), b = new Vector3();
+    for (const { trail, from, to } of this.trails.values()) trail.sample(this.locate(from, a), this.locate(to, b), u.now.value);
+    this.live = this.live.filter((s) => {
+      s.update?.(dt);
+      const alive = u.now.value - s.startedAt < s.life;
+      if (!alive) s.object.visible = false;
+      return alive;
+    });
+    this.shake *= Math.exp(-dt * 6.5);
+  }
+
+  /** Remove anything still flying, e.g. after a clip change or scrub. */
+  clear() {
+    for (const s of this.live) {
+      s.object.visible = false;
+      s.startedAt = -1e3;
+    }
+    this.live = [];
+    this.shake = 0;
+  }
+
+  dispose() {
+    this.group.traverse((o) => {
+      const m = o as Object3D & { geometry?: { dispose(): void }; material?: { dispose(): void } };
+      if (!(o as { isSprite?: boolean }).isSprite) m.geometry?.dispose();
+      m.material?.dispose();
+    });
+    this.group.removeFromParent();
+  }
+}
+
+/** 0.2 is the "off" scale rigs use for hidden emitters (a true zero scale breaks matrices). */
+const fade = (s: number) => Math.min(Math.max((s - 0.22) / 0.4, 0), 1);

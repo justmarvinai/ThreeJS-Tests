@@ -1,0 +1,60 @@
+{
+  "name": "Moosgolem",
+  "kind": "monster",
+  "style": "facetten",
+  "status": "review",
+  "added": "2026-12-29",
+  "summary": "Felsbrocken, zusammengehalten von einem Kern aus Glut. Auf seinem Rücken wächst ein Baum. Er kann zu Geröll zerfallen und sich wieder zusammensetzen.",
+  "tags": ["Stein", "Boss", "Wald", "Glut"],
+  "niche": "#8f86b8",
+  "light": "atelier",
+  "defaultClip": "Idle",
+  "rig": "humanoid",
+  "after": { "Collapse": "hold" },
+  "clipNotes": { "Slam": "Beide Fäuste auf den Boden", "Collapse": "Zerfällt zu Geröll", "Awaken": "Setzt sich wieder zusammen" },
+  "views": [
+    { "name": "Gesicht", "target": [0, 2.0, 0.4], "distance": 3.6, "azimuth": 14, "elevation": 4 },
+    { "name": "Kern", "target": [0, 1.62, 0.45], "distance": 2.8, "azimuth": -24, "elevation": 6 },
+    { "name": "Baum", "target": [0, 2.6, -0.4], "distance": 4.2, "azimuth": 150, "elevation": 22 }
+  ],
+  "glow": { "strength": 1.0, "pulse": 0.3 },
+  "vfx": [
+    { "type": "light", "at": "Core", "color": "#ff8f35", "intensity": 2.6, "distance": 4, "flicker": 0.12, "offset": [0, 0.05, 0.35] },
+    { "type": "embers", "at": "Core", "color": "#ff9b3d", "count": 46, "radius": 0.32, "rise": 1.5, "size": 0.045 },
+    { "type": "motes", "color": "#cfe38a", "count": 46, "radius": 2.1, "height": 3.2, "size": 0.04 }
+  ],
+  "events": {
+    "Walk": [
+      { "fx": "dust", "t": 0.03, "at": "LeftToeBase", "count": 10, "size": 0.26, "radius": 0.5 },
+      { "fx": "shake", "t": 0.03, "amount": 0.012 },
+      { "fx": "dust", "t": 0.88, "at": "RightToeBase", "count": 10, "size": 0.26, "radius": 0.5 },
+      { "fx": "shake", "t": 0.88, "amount": 0.012 }
+    ],
+    "Slam": [
+      { "fx": "shockwave", "t": 1.28, "at": [0, 0, 1.0], "color": "#ff9a3d", "radius": 3.4, "life": 0.9 },
+      { "fx": "burst", "t": 1.28, "at": [0, 0.12, 1.1], "color": "#ffae4d", "count": 90, "speed": 5.5, "size": 0.07, "gravity": 7, "life": 1.1, "up": 0.35 },
+      { "fx": "debris", "t": 1.28, "at": [0, 0, 1.1], "color": "#6b7489", "count": 26, "speed": 3.6, "size": 0.1 },
+      { "fx": "dust", "t": 1.28, "at": [0, 0, 1.0], "count": 30, "size": 0.6, "radius": 1.7 },
+      { "fx": "shake", "t": 1.28, "amount": 0.07 }
+    ],
+    "Punch": [
+      { "fx": "burst", "t": 0.74, "at": "RightFingers", "color": "#ffae4d", "count": 40, "speed": 3.2, "size": 0.05, "life": 0.7, "up": 0.2 },
+      { "fx": "shake", "t": 0.74, "amount": 0.025 }
+    ],
+    "Roar": [
+      { "fx": "shockwave", "t": 0.7, "at": [0, 0, 0], "color": "#ffb765", "radius": 2.8, "life": 1.1 },
+      { "fx": "burst", "t": 0.7, "at": "Core", "color": "#ffae4d", "count": 70, "speed": 3.4, "size": 0.05, "gravity": 1.5, "life": 1.3, "up": 0.3 },
+      { "fx": "shake", "t": 0.7, "amount": 0.04 }
+    ],
+    "Hit": [{ "fx": "debris", "t": 0.05, "at": "Chest", "color": "#6b7489", "count": 9, "speed": 1.8, "size": 0.07 }],
+    "Collapse": [
+      { "fx": "dust", "t": 0.55, "at": [0, 0, 0], "count": 34, "size": 0.7, "radius": 1.8 },
+      { "fx": "debris", "t": 0.5, "at": [0, 0.3, 0], "color": "#6b7489", "count": 24, "speed": 2.4, "size": 0.09 },
+      { "fx": "shake", "t": 0.6, "amount": 0.05 }
+    ],
+    "Awaken": [
+      { "fx": "shockwave", "t": 2.55, "at": [0, 0, 0], "color": "#ff9a3d", "radius": 2.6, "life": 0.9 },
+      { "fx": "burst", "t": 2.55, "at": "Core", "color": "#ffae4d", "count": 60, "speed": 3, "size": 0.05, "gravity": 2, "life": 1, "up": 0.3 }
+    ]
+  }
+}

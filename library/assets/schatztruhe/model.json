@@ -1,0 +1,40 @@
+{
+  "triangles": 18824,
+  "bones": 12,
+  "materials": [
+    "cloth",
+    "gem",
+    "glow",
+    "gold",
+    "metal",
+    "wood"
+  ],
+  "size": [
+    1.228,
+    0.848,
+    0.807
+  ],
+  "bytes": 893064,
+  "clips": [
+    {
+      "name": "Idle",
+      "duration": 4,
+      "loop": true
+    },
+    {
+      "name": "Open",
+      "duration": 1.9,
+      "loop": false
+    },
+    {
+      "name": "Opened",
+      "duration": 3,
+      "loop": true
+    },
+    {
+      "name": "Close",
+      "duration": 1.1,
+      "loop": false
+    }
+  ]
+}

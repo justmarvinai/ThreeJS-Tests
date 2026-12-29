@@ -1,0 +1,64 @@
+{
+  "triangles": 15062,
+  "bones": 35,
+  "materials": [
+    "foliage",
+    "glow",
+    "matte",
+    "stone",
+    "wood"
+  ],
+  "size": [
+    3.702,
+    3.186,
+    1.794
+  ],
+  "bytes": 1047744,
+  "clips": [
+    {
+      "name": "A-Pose",
+      "duration": 0.033,
+      "loop": true
+    },
+    {
+      "name": "Idle",
+      "duration": 4,
+      "loop": true
+    },
+    {
+      "name": "Walk",
+      "duration": 1.7,
+      "loop": true
+    },
+    {
+      "name": "Slam",
+      "duration": 2.6,
+      "loop": false
+    },
+    {
+      "name": "Punch",
+      "duration": 1.7,
+      "loop": false
+    },
+    {
+      "name": "Roar",
+      "duration": 2.8,
+      "loop": false
+    },
+    {
+      "name": "Hit",
+      "duration": 0.933,
+      "loop": false
+    },
+    {
+      "name": "Collapse",
+      "duration": 2.6,
+      "loop": false
+    },
+    {
+      "name": "Awaken",
+      "duration": 3.2,
+      "loop": false
+    }
+  ]
+}
