@@ -74,6 +74,7 @@ Neue Materialien: `forge/kit/export.py` (`MATERIALS`) **und** `src/engine/materi
 - Farbe sitzt in den Vertices, Verschattung in deren Alphakanal. Keine Bildtexturen im Stil „Facetten“.
 - `glow` und `eye` werfen keine gebackene Verschattung; Aufkleber (`decal`, `stroke`) liegen 3 bis 10 mm über der Fläche.
 - Flächen müssen nach außen zeigen, sonst sind sie in Echtzeit unsichtbar (`Mesh.outward()`; Blender-Vorschauen verbergen den Fehler). Bei Innenseiten danach bewusst umdrehen.
+- `frameHeight` in `asset.json` setzen, wenn eine Animation deutlich über die Ruhepose hinausragt (Truhendeckel, Sprung), sonst schneidet die Kamera oben ab.
 - Richtwerte: bis 25.000 Dreiecke, bis 1,5 MB pro Modell. Die Tests brechen bei 60.000 und 3 MB ab.
 
 ## Stolpersteine

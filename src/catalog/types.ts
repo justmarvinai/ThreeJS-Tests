@@ -39,6 +39,8 @@ export interface AssetMeta {
   after?: Record<string, string>;
   /** German labels for clips whose name does not speak for itself */
   clipNotes?: Record<string, string>;
+  /** height the camera leaves room for, if clips reach above the rest pose (metres) */
+  frameHeight?: number;
   views?: { name: string; target: Vec3; distance: number; azimuth: number; elevation: number }[];
   /** pose for the library picture, see tools/thumbs.mjs */
   portrait?: { clip?: string; t?: number; azimuth?: number; elevation?: number };

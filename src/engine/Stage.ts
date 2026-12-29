@@ -313,7 +313,7 @@ export class Stage {
 
   private fitDistance(zoom = 1) {
     const m = this.model;
-    const h = (m?.height ?? 2) * 1.12;
+    const h = (m?.frameHeight ?? 2) * 1.12;
     const w = (m?.asset.rig === 'humanoid' ? Math.max(m.width, m.depth) : Math.hypot(m?.width ?? 1, m?.depth ?? 1)) * 1.12;
     const { clientWidth: W, clientHeight: H } = this.canvas;
     const freeW = Math.max(W - this.inset.right, 100) / W, freeH = Math.max(H - this.inset.bottom - this.inset.top, 100) / H;
@@ -324,7 +324,7 @@ export class Stage {
   /** Move the camera. Without arguments: the default three-quarter view. */
   frame(shot: Shot = { azimuth: 28, elevation: 9 }, animate = false) {
     const m = this.model;
-    const target = shot.target ? new Vector3().fromArray(shot.target) : new Vector3(0, (m?.height ?? 2) * 0.49, 0);
+    const target = shot.target ? new Vector3().fromArray(shot.target) : new Vector3(0, (m?.frameHeight ?? 2) * 0.49, 0);
     const d = shot.distance ?? this.fitDistance(shot.zoom);
     const pos = polar(shot.azimuth, shot.elevation, d).add(target);
     pos.y = Math.max(pos.y, 0.06);

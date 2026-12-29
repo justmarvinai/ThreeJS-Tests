@@ -12,6 +12,7 @@
   "rig": "custom",
   "after": { "Open": "Opened", "Close": "Idle" },
   "clipNotes": { "Open": "Deckel springt auf, danach weiter mit Opened", "Opened": "Offen, mit Lichtschein" },
+  "frameHeight": 1.4,
   "views": [
     { "name": "Schloss", "target": [0, 0.42, 0.35], "distance": 1.5, "azimuth": 18, "elevation": 8 },
     { "name": "Von oben", "target": [0, 0.5, 0], "distance": 2.7, "azimuth": 20, "elevation": 46 }

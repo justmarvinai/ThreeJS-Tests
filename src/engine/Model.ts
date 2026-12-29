@@ -27,6 +27,8 @@ export class Model {
   readonly height: number;
   readonly width: number;
   readonly depth: number;
+  /** what the default camera has to fit, including what clips do */
+  readonly frameHeight: number;
   private actions = new Map<string, AnimationAction>();
   private current: AnimationAction | null = null;
   private skeleton?: SkeletonHelper;
@@ -44,6 +46,7 @@ export class Model {
 
   private constructor(readonly asset: AssetEntry, scene: Group, animations: AnimationClip[]) {
     [this.width, this.height, this.depth] = asset.stats.size;
+    this.frameHeight = asset.frameHeight ?? this.height;
     this.root.add(scene);
     const cache = new Map<Material, Material>();
     scene.traverse((o) => {
