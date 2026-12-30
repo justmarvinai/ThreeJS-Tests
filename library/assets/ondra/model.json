@@ -1,0 +1,85 @@
+{
+  "triangles": 39875,
+  "bones": 122,
+  "materials": [
+    "bone",
+    "cloth",
+    "foliage",
+    "gem",
+    "glow",
+    "gold",
+    "leather",
+    "matte",
+    "metal",
+    "stone",
+    "wood"
+  ],
+  "size": [
+    1.847,
+    2.444,
+    1.898
+  ],
+  "bytes": 2010088,
+  "clips": [
+    {
+      "name": "A-Pose",
+      "duration": 0.033,
+      "loop": true
+    },
+    {
+      "name": "Idle",
+      "duration": 5,
+      "loop": true
+    },
+    {
+      "name": "Walk",
+      "duration": 1.433,
+      "loop": true
+    },
+    {
+      "name": "Charge",
+      "duration": 0.667,
+      "loop": true
+    },
+    {
+      "name": "Retreat",
+      "duration": 1.333,
+      "loop": false
+    },
+    {
+      "name": "AnchorBlow",
+      "duration": 2.5,
+      "loop": false
+    },
+    {
+      "name": "Keelhaul",
+      "duration": 3.4,
+      "loop": false
+    },
+    {
+      "name": "HeldBreath",
+      "duration": 3.9,
+      "loop": false
+    },
+    {
+      "name": "SpringTide",
+      "duration": 4.5,
+      "loop": false
+    },
+    {
+      "name": "Hit",
+      "duration": 0.933,
+      "loop": false
+    },
+    {
+      "name": "Death",
+      "duration": 4.2,
+      "loop": false
+    },
+    {
+      "name": "Victory",
+      "duration": 3.6,
+      "loop": false
+    }
+  ]
+}

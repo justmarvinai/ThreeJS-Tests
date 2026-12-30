@@ -1,0 +1,131 @@
+{
+  "name": "Ondra",
+  "kind": "character",
+  "style": "facetten",
+  "status": "review",
+  "added": "2026-12-30T10:30",
+  "summary": "Als der Mond zerbrach, nahm die Flut Ondras ganze Flotte. Nur sie kam zurück, mit dem Anker in der Hand und dem Meer in der Brust.",
+  "tags": ["Held", "Episch", "Anker", "Meer", "Wasser", "Koralle"],
+  "niche": "#c08a6e",
+  "light": "arena",
+  "defaultClip": "Idle",
+  "rig": "humanoid",
+  "after": { "Death": "hold" },
+  "clipNotes": {
+    "Walk": "Sie geht, als rollte noch ein Deck unter ihr",
+    "Charge": "Entern: der Anker als Rammbock voraus",
+    "Retreat": "Sprung zurück an ihren Platz",
+    "AnchorBlow": "Fähigkeit 1: Ankerhieb",
+    "Keelhaul": "Fähigkeit 2: Kielholen",
+    "HeldBreath": "Fähigkeit 3: Luft anhalten",
+    "SpringTide": "Fähigkeit 4: Springflut",
+    "Victory": "Hand am Hut, das Steuerrad läuft frei",
+    "Death": "Das Meer läuft aus ihr heraus"
+  },
+  "hero": {
+    "title": "Die ertrunkene Admiralin",
+    "rarity": "epic",
+    "faction": "Flotte der Ertrunkenen",
+    "role": "Leben",
+    "abilities": [
+      { "clip": "AnchorBlow", "name": "Ankerhieb", "text": "Eine ganze Drehung mit dem Anker am langen Arm. Trifft einen Gegner und nimmt ihm etwas Zugleiste." },
+      { "clip": "Keelhaul", "name": "Kielholen", "cooldown": 3, "text": "Der Anker beißt sich hinter dem Gegner fest, dann reißt sie ihn an der Kette durch ihn hindurch zurück. Nimmt ihm eine Stärkung." },
+      { "clip": "HeldBreath", "name": "Luft anhalten", "cooldown": 4, "text": "Öffnet das Bullauge in ihrer Brust. Das Meer umschließt die Verbündeten in einer Luftblase, heilt sie und fängt zwei Runden lang Schaden ab." },
+      { "clip": "SpringTide", "name": "Springflut", "cooldown": 5, "text": "Das Wasser zieht sich zurück und kommt als Welle wieder, in ihrer Krone der Bug ihres Schiffes. Trifft alle Gegner und heilt die eigene Mannschaft." }
+    ]
+  },
+  "frameHeight": 2.6,
+  "plinth": 1.35,
+  "reach": { "AnchorBlow": 3.0, "Keelhaul": 5.2, "HeldBreath": 3.5, "SpringTide": 5.3, "Retreat": 3.0 },
+  "portrait": { "clip": "Idle", "t": 0.9, "azimuth": 22, "elevation": 4 },
+  "views": [
+    { "name": "Maske", "target": [0, 1.98, 0.08], "distance": 1.7, "azimuth": 16, "elevation": 2 },
+    { "name": "Bullauge", "target": [0, 1.46, 0.16], "distance": 1.35, "azimuth": 18, "elevation": 6 },
+    { "name": "Korallenschulter", "target": [0.26, 1.76, 0], "distance": 1.7, "azimuth": 62, "elevation": 12 },
+    { "name": "Anker", "target": [-0.6, 0.62, 0.3], "distance": 2.5, "azimuth": -10, "elevation": 10 },
+    { "name": "Steuerrad", "target": [0, 1.75, -0.3], "distance": 3.0, "azimuth": 164, "elevation": 6 }
+  ],
+  "glow": { "strength": 1, "pulse": 0.2 },
+  "vfx": [
+    { "type": "motes", "color": "#8fe9e0", "count": 36, "radius": 1.9, "height": 2.8, "size": 0.026 },
+    { "type": "light", "at": "Core", "color": "#42e8dc", "intensity": 0.75, "distance": 2.6, "flicker": 0.08, "offset": [0, 0, 0.3], "scaleBy": "Core" },
+    { "type": "light", "at": "LeftPauldron", "color": "#ff7a55", "intensity": 0.55, "distance": 2.2, "flicker": 0.04, "offset": [0.25, 0.35, 0.15] }
+  ],
+  "events": {
+    "Walk": [
+      { "fx": "splash", "t": 0.03, "at": "LeftToeBase", "color": "#3fd8d0", "radius": 0.16, "height": 0.11, "life": 0.5, "count": 7 },
+      { "fx": "splash", "t": 0.75, "at": "RightToeBase", "color": "#3fd8d0", "radius": 0.16, "height": 0.11, "life": 0.5, "count": 7 }
+    ],
+    "Charge": [
+      { "fx": "splash", "t": 0.03, "at": "LeftToeBase", "color": "#3fd8d0", "radius": 0.24, "height": 0.24, "life": 0.5, "count": 8 },
+      { "fx": "splash", "t": 0.36, "at": "RightToeBase", "color": "#3fd8d0", "radius": 0.24, "height": 0.24, "life": 0.5, "count": 8 }
+    ],
+    "Retreat": [
+      { "fx": "splash", "t": 0.34, "at": [0, 0, 0.1], "color": "#3fd8d0", "radius": 0.45, "height": 0.42, "life": 0.7, "count": 11 },
+      { "fx": "splash", "t": 0.78, "at": [0, 0, 0], "color": "#3fd8d0", "radius": 0.6, "height": 0.4, "life": 0.8, "count": 13 },
+      { "fx": "shake", "t": 0.78, "amount": 0.012 }
+    ],
+    "AnchorBlow": [
+      { "fx": "trail", "t": 0.62, "until": 1.42, "from": "WeaponTip", "to": "WeaponBase", "color": "#42e8dc" },
+      { "fx": "burst", "t": 1.18, "at": [0.1, 1.15, 1.75], "color": "#ff8a62", "count": 26, "speed": 3.6, "size": 0.035, "gravity": 7, "life": 0.6 },
+      { "fx": "splash", "t": 1.40, "at": [1.1, 0, 0.95], "color": "#3fd8d0", "radius": 0.52, "height": 0.95, "life": 0.95, "count": 14 },
+      { "fx": "shockwave", "t": 1.40, "at": [1.05, 0.03, 1.0], "color": "#13706e", "radius": 1.5, "life": 0.5 },
+      { "fx": "debris", "t": 1.40, "at": [1.05, 0.05, 1.0], "color": "#5c5f66", "count": 9, "speed": 2.6, "size": 0.07 },
+      { "fx": "flash", "t": 1.40, "at": [1.05, 0.9, 1.3], "color": "#6ff2e8", "intensity": 3.5, "distance": 4, "life": 0.4 },
+      { "fx": "shake", "t": 1.40, "amount": 0.035 }
+    ],
+    "Keelhaul": [
+      { "fx": "trail", "t": 0.80, "until": 1.30, "from": "WeaponTip", "to": "WeaponBase", "color": "#42e8dc" },
+      { "fx": "splash", "t": 1.32, "at": [-0.34, 0, 3.55], "color": "#3fd8d0", "radius": 0.75, "height": 1.1, "life": 0.9, "count": 14 },
+      { "fx": "debris", "t": 1.32, "at": [-0.34, 0.05, 3.55], "color": "#5c5f66", "count": 8, "speed": 2.6, "size": 0.07 },
+      { "fx": "shake", "t": 1.32, "amount": 0.022 },
+      { "fx": "splash", "t": 1.84, "at": [-0.34, 0, 3.4], "color": "#3fd8d0", "radius": 0.6, "height": 1.0, "life": 0.8, "count": 12 },
+      { "fx": "trail", "t": 1.82, "until": 2.34, "from": "WeaponTip", "to": "WeaponBase", "color": "#ff7a55" },
+      { "fx": "splash", "t": 1.92, "at": [-0.35, 0, 3.0], "color": "#3fd8d0", "radius": 0.5, "height": 0.8, "life": 0.7, "count": 10 },
+      { "fx": "burst", "t": 2.02, "at": [-0.36, 0.95, 2.4], "color": "#ff8a62", "count": 40, "speed": 4.4, "size": 0.04, "gravity": 7, "life": 0.7 },
+      { "fx": "shockwave", "t": 2.02, "at": [-0.36, 0.03, 2.4], "color": "#ff7a55", "radius": 1.5, "life": 0.45 },
+      { "fx": "flash", "t": 2.02, "at": [-0.3, 1.1, 2.5], "color": "#ff8a62", "intensity": 7, "distance": 4, "life": 0.35 },
+      { "fx": "splash", "t": 2.05, "at": [-0.38, 0, 2.3], "color": "#3fd8d0", "radius": 0.55, "height": 0.9, "life": 0.7, "count": 11 },
+      { "fx": "splash", "t": 2.16, "at": [-0.42, 0, 1.8], "color": "#3fd8d0", "radius": 0.4, "height": 0.5, "life": 0.6, "count": 9 },
+      { "fx": "shake", "t": 2.02, "amount": 0.03 }
+    ],
+    "HeldBreath": [
+      { "fx": "burst", "t": 0.66, "at": "Core", "color": "#7ff5ec", "count": 22, "speed": 1.6, "size": 0.026, "gravity": 3, "life": 0.7, "up": 0.3 },
+      { "fx": "flash", "t": 0.70, "at": [0, 1.5, 0.9], "color": "#6ff2e8", "intensity": 4, "distance": 4, "life": 0.6 },
+      { "fx": "sigil", "t": 1.00, "at": [0, 0.02, 0], "color": "#ff6a3d", "radius": 1.5, "life": 1.9, "marks": "hours" },
+      { "fx": "splash", "t": 0.98, "at": [0, 0, 0], "color": "#3fd8d0", "radius": 1.0, "height": 0.5, "life": 0.9, "count": 16 },
+      { "fx": "bubble", "t": 0.78, "at": "Core", "color": "#42e8dc", "accent": "#ff8f70", "radius": 1.85, "life": 2.22, "count": 34 },
+      { "fx": "splash", "t": 2.92, "at": [0, 0, 0], "color": "#3fd8d0", "radius": 1.5, "height": 0.75, "life": 0.9, "count": 18 },
+      { "fx": "shockwave", "t": 2.90, "at": [0, 0.03, 0], "color": "#1c9c98", "radius": 2.6, "life": 0.6 }
+    ],
+    "SpringTide": [
+      { "fx": "splash", "t": 0.44, "at": [-0.45, 0, 0.8], "color": "#3fd8d0", "radius": 0.5, "height": 0.6, "life": 0.7, "count": 11 },
+      { "fx": "wave", "t": 0.52, "at": [0, 0, 0], "color": "#46e0d6", "accent": "#ff7a55", "width": 6.8, "height": 1.04 },
+      { "fx": "flash", "t": 1.85, "at": [0, 3.0, -0.6], "color": "#ff8a62", "intensity": 8, "distance": 5, "life": 0.7 },
+      { "fx": "flash", "t": 2.51, "at": [0, 1.4, 2.4], "color": "#8ff5ee", "intensity": 9, "distance": 7, "life": 0.6 },
+      { "fx": "splash", "t": 2.51, "at": [-0.1, 0, 2.6], "color": "#46e0d6", "radius": 1.6, "height": 1.9, "life": 1.1, "count": 18 },
+      { "fx": "splash", "t": 2.54, "at": [-1.8, 0, 2.3], "color": "#46e0d6", "radius": 0.9, "height": 1.2, "life": 1.0, "count": 13 },
+      { "fx": "splash", "t": 2.56, "at": [1.8, 0, 2.3], "color": "#46e0d6", "radius": 0.9, "height": 1.2, "life": 1.0, "count": 13 },
+      { "fx": "burst", "t": 2.52, "at": [0, 0.8, 2.6], "color": "#ff8a62", "count": 60, "speed": 5.2, "size": 0.045, "gravity": 7, "life": 0.9, "up": 0.5 },
+      { "fx": "shockwave", "t": 2.52, "at": [0, 0.05, 2.6], "color": "#ff6a3d", "radius": 2.6, "life": 0.7 },
+      { "fx": "shake", "t": 2.51, "amount": 0.07 }
+    ],
+    "Hit": [
+      { "fx": "burst", "t": 0.04, "at": "Core", "color": "#7ff5ec", "count": 14, "speed": 1.8, "size": 0.026, "gravity": 6, "life": 0.5 }
+    ],
+    "Victory": [
+      { "fx": "splash", "t": 0.66, "at": "LeftToeBase", "color": "#3fd8d0", "radius": 0.3, "height": 0.25, "life": 0.6, "count": 9 },
+      { "fx": "burst", "t": 1.10, "at": "Wheel", "color": "#ff8a62", "count": 26, "speed": 1.6, "size": 0.028, "gravity": 2, "life": 1.0, "up": 0.5 }
+    ],
+    "Death": [
+      { "fx": "burst", "t": 0.20, "at": "Core", "color": "#7ff5ec", "count": 34, "speed": 2.4, "size": 0.03, "gravity": 7, "life": 0.7 },
+      { "fx": "flash", "t": 0.20, "at": [0, 1.5, 0.9], "color": "#6ff2e8", "intensity": 4, "distance": 4, "life": 0.5 },
+      { "fx": "splash", "t": 0.55, "at": [0.05, 0, 0.55], "color": "#3fd8d0", "radius": 0.42, "height": 0.14, "life": 0.7, "count": 11 },
+      { "fx": "burst", "t": 0.85, "at": "Core", "color": "#7ff5ec", "count": 24, "speed": 1.5, "size": 0.028, "gravity": 7, "life": 0.7 },
+      { "fx": "splash", "t": 1.05, "at": [0.0, 0, 0.6], "color": "#3fd8d0", "radius": 0.42, "height": 0.14, "life": 0.7, "count": 12 },
+      { "fx": "splash", "t": 1.46, "at": [0, 0, 0.25], "color": "#3fd8d0", "radius": 0.42, "height": 0.14, "life": 0.8, "count": 13 },
+      { "fx": "burst", "t": 1.75, "at": "Core", "color": "#7ff5ec", "count": 14, "speed": 0.9, "size": 0.026, "gravity": 7, "life": 0.7 },
+      { "fx": "splash", "t": 2.05, "at": [0, 0, 0.5], "color": "#3fd8d0", "radius": 0.42, "height": 0.14, "life": 0.7, "count": 9 }
+    ]
+  }
+}

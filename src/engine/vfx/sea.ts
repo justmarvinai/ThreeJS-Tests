@@ -319,7 +319,7 @@ export class Splash implements Shot {
       for (const t of i % 3 ? [[a, b, e], [a, e, d]] : [[a, b, d], [b, e, d]]) {
         this.index.push(...t);
         const r = noise(this.index.length * 1.31 + this.seed);
-        c.copy([deep, mid, light][j]).multiplyScalar(0.70 + 0.7 * r).lerp(white, j === 2 ? 0.55 + 0.4 * r : r > 0.8 ? 0.5 : 0);
+        c.copy([deep, mid, light][j]).multiplyScalar(0.70 + 0.7 * r).lerp(white, j === 2 ? 0.25 + 0.5 * r : r > 0.85 ? 0.4 : 0);
         for (let n = 0; n < 3; n++) { col.push(c.r, c.g, c.b); tone.push(0.2 + 0.2 * j); }
       }
     }
@@ -351,7 +351,8 @@ export class Splash implements Shot {
       const a = ((i + (gap ? 0.3 * own : i % 3 === 1 ? 0.12 : -0.12)) / around) * TAU, cs = Math.cos(a), sn = Math.sin(a);
       const tongue = 0.45 + 0.55 * big, h = this.height * 0.62 * rise * (gap ? 0.45 : tongue + 0.10 * own), lean = gap ? 0.16 : 0.34 + 0.34 * big;
       const rows: P2[] = [[out * 0.92, -0.02], [out * (0.96 + 0.05 * own), h * 0.38], [out * (1.02 + lean * 0.45), h * 0.76], [out * (1.04 + lean * (1 + 0.6 * w)), h * (1 - 0.45 * w * w)]];
-      rows.forEach(([r, y], j) => this.grid[j * around + i].set(cs * r, y, sn * r));
+      const sink = this.height * 0.24 * (1 - rise); // what lies flat goes under, else it reads as a white star
+      rows.forEach(([r, y], j) => this.grid[j * around + i].set(cs * r, y - sink, sn * r));
     }
     const pos = this.wall.geometry.getAttribute('position') as BufferAttribute;
     this.index.forEach((n, q) => { const p = this.grid[n]; pos.setXYZ(q, p.x, p.y, p.z); });
