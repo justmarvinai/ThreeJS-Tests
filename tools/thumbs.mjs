@@ -27,7 +27,9 @@ async function bounds(frames) {
     for (let y = 0; y < info.height; y++) for (let x = 0; x < info.width; x++) {
       if (data[y * info.width + x] > 200) (cols[x]++, rows[y]++);
     }
-    const first = (a) => a.findIndex((n) => n > 5), last = (a) => a.findLastIndex((n) => n > 5);
+    // from there on outwards as long as something is there: thin tips belong to the model
+    const first = (a) => { let i = a.findIndex((n) => n > 5); while (i > 0 && a[i - 1]) i--; return i; };
+    const last = (a) => { let i = a.findLastIndex((n) => n > 5); while (i < a.length - 1 && a[i + 1]) i++; return i; };
     x0 = Math.min(x0, first(cols));
     x1 = Math.max(x1, last(cols));
     y0 = Math.min(y0, first(rows));
