@@ -22,8 +22,35 @@ export type EventFx =
   | { fx: 'feathers'; t: number; at: Anchor; color: string; count?: number; speed?: number; size?: number; life?: number; up?: number }
   /** blade of light flying off; yaw 0 = forwards, tilt 0 = lying flat, 90 = upright */
   | { fx: 'crescent'; t: number; at: Anchor; color: string; size?: number; speed?: number; life?: number; yaw?: number; tilt?: number }
+  /** splinters drawn in from all sides */
+  | { fx: 'implode'; t: number; at: Anchor; color: string; count?: number; radius?: number; size?: number; life?: number }
+  /** gravity well: dark heart, bright shell, stones that circle in */
+  | { fx: 'orb'; t: number; at: Anchor; color: string; radius?: number; life?: number }
+  /** shaft of light from the sky */
+  | { fx: 'pillar'; t: number; at: Anchor; color: string; radius?: number; height?: number; life?: number }
+  /** crystals breaking out of the ground in a ring */
+  | { fx: 'spikes'; t: number; at: Anchor; color: string; count?: number; radius?: number; size?: number; life?: number }
+  /** glowing fissures in the ground */
+  | { fx: 'cracks'; t: number; at: Anchor; color: string; radius?: number; life?: number; count?: number }
+  /** circle on the ground with the phases of the moon */
+  | { fx: 'sigil'; t: number; at: Anchor; color: string; radius?: number; life?: number }
+  /** dart of light from `at` to `to` */
+  | { fx: 'dart'; t: number; at: Anchor; to: Anchor; color: string; size?: number; life?: number; flight?: number }
+  /** short light on everything around */
+  | { fx: 'flash'; t: number; at: Anchor; color: string; intensity: number; distance?: number; life?: number }
   | { fx: 'shake'; t: number; amount?: number }
   | { fx: 'trail'; t: number; until: number; from: string; to: string; color: string };
+
+export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
+
+/** What the hero is in the game; cooldown in turns, without one it is the basic attack. */
+export interface Hero {
+  title: string;
+  rarity: Rarity;
+  faction: string;
+  role: string;
+  abilities: { clip: string; name: string; text: string; cooldown?: number }[];
+}
 
 /** Hand-written: library/assets/<id>/asset.json */
 export interface AssetMeta {
@@ -43,6 +70,8 @@ export interface AssetMeta {
   after?: Record<string, string>;
   /** German labels for clips whose name does not speak for itself */
   clipNotes?: Record<string, string>;
+  /** only for heroes of the game */
+  hero?: Hero;
   /** height the camera leaves room for, if clips reach above the rest pose (metres) */
   frameHeight?: number;
   /** highest point of clips that leave the frame (metres): the camera pulls back while they play */

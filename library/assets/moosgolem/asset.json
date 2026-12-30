@@ -2,7 +2,7 @@
   "name": "Moosgolem",
   "kind": "monster",
   "style": "facetten",
-  "status": "review",
+  "status": "approved",
   "added": "2026-12-29",
   "summary": "Felsbrocken, zusammengehalten von einem Kern aus Glut. Auf seinem Rücken wächst ein Baum. Er kann zu Geröll zerfallen und sich wieder zusammensetzen.",
   "tags": ["Stein", "Boss", "Wald", "Glut"],

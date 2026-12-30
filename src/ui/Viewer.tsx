@@ -6,6 +6,7 @@ import { lights } from '../engine/lights';
 import { inspections, looks, type InspectId, type LookId } from '../engine/looks';
 import { Stage, type Quality } from '../engine/Stage';
 import { Feedback, type FeedbackContext } from './Feedback';
+import { HeroCard } from './HeroCard';
 import { Link } from './router';
 import './viewer.css';
 
@@ -213,7 +214,8 @@ export function Viewer({ asset }: { asset: AssetEntry }) {
   const active = clips.find((c) => c.name === clip);
   const marks = (asset.events?.[clip] ?? []).filter((e) => e.fx !== 'shake');
   const ref = asset.referenceUrls[0];
-  const { stats } = asset;
+  const { stats, hero } = asset;
+  const card = hero && <HeroCard asset={asset} hero={hero} clip={clip} play={play} ready={ready} />;
 
   return (
     <main className={`viewer${bare ? ' bare' : ''}${panel ? ' open' : ''}${reference && ref ? ' split' : ''}`} style={{ '--paint': asset.niche } as CSSProperties}>
@@ -254,6 +256,7 @@ export function Viewer({ asset }: { asset: AssetEntry }) {
       <aside className="panel" ref={side} aria-label="Einstellungen" hidden={!panel}>
         <button className="icon close" onClick={() => setPanel(false)} aria-label="Einstellungen schließen"><X size={18} /></button>
         <button className="button main" onClick={openFeedback} disabled={!ready}><MessageSquareText size={17} /> Feedback geben</button>
+        {card && <div className="hero-inside">{card}</div>}
         <Choice label="Look" options={looks} value={look} onChange={setLook} />
         <Choice label="Licht" options={lights.map((l) => ({ id: l.id, name: l.name, swatch: `linear-gradient(135deg, ${l.key.color} 50%, ${l.sky.horizon} 50%)` }))} value={light} onChange={setLight} />
         <fieldset className="choice">
@@ -296,6 +299,8 @@ export function Viewer({ asset }: { asset: AssetEntry }) {
           {info.backend && <p className="backend">Gerendert mit {info.backend}</p>}
         </section>
       </aside>
+
+      {card && !(reference && ref) && <div className="hero-beside">{card}</div>}
 
       <div className="dock" ref={dock}>
         <div className="clips" role="group" aria-label="Animationen">

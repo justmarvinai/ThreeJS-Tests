@@ -39,6 +39,8 @@
   transition: opacity 0.3s;
 }
 .niche a:hover .box::after { opacity: 0.55; }
+.niche.legendary .box { outline: 2px solid var(--brass); outline-offset: -2px; }
+.niche.epic .box { outline: 2px solid #9a5fd6; outline-offset: -2px; }
 .niche:not(.vacant) .box::before { /* contact shadow */
   content: ''; position: absolute; left: 50%; bottom: 2%; width: 74%; height: 10%; translate: -50% 0; border-radius: 50%;
   background: radial-gradient(closest-side, rgb(4 10 13 / 0.62), rgb(4 10 13 / 0.3) 55%, transparent);
@@ -102,5 +104,5 @@
   .vacant .box > span { font-size: 14px; }
   .styles article { grid-template-columns: 1fr; }
   .styles h3, .styles article > p, .styles article > ul { grid-column: 1; grid-row: auto; }
-  .swatches { grid-row: auto; grid-template-columns: repeat(8, 1fr); }
+  .swatches { grid-row: auto; grid-template-columns: repeat(6, 1fr); }
 }

@@ -1,0 +1,83 @@
+{
+  "triangles": 38083,
+  "bones": 99,
+  "materials": [
+    "bone",
+    "cloth",
+    "gem",
+    "glow",
+    "gold",
+    "leather",
+    "metal",
+    "stone",
+    "wood"
+  ],
+  "size": [
+    1.855,
+    2.585,
+    2.515
+  ],
+  "bytes": 2288668,
+  "clips": [
+    {
+      "name": "A-Pose",
+      "duration": 0.033,
+      "loop": true
+    },
+    {
+      "name": "Idle",
+      "duration": 4.8,
+      "loop": true
+    },
+    {
+      "name": "Walk",
+      "duration": 1.3,
+      "loop": true
+    },
+    {
+      "name": "Charge",
+      "duration": 0.633,
+      "loop": true
+    },
+    {
+      "name": "Retreat",
+      "duration": 1.333,
+      "loop": false
+    },
+    {
+      "name": "MoonCleave",
+      "duration": 2.3,
+      "loop": false
+    },
+    {
+      "name": "ShardVolley",
+      "duration": 2.9,
+      "loop": false
+    },
+    {
+      "name": "TidePull",
+      "duration": 3,
+      "loop": false
+    },
+    {
+      "name": "Moonfall",
+      "duration": 5.6,
+      "loop": false
+    },
+    {
+      "name": "Hit",
+      "duration": 0.9,
+      "loop": false
+    },
+    {
+      "name": "Victory",
+      "duration": 3.6,
+      "loop": false
+    },
+    {
+      "name": "Death",
+      "duration": 4.2,
+      "loop": false
+    }
+  ]
+}

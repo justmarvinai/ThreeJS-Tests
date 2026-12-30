@@ -4,6 +4,7 @@
  *   npm run shoot -- <id> [--clip Slam] [--t 1.35] [--az 30] [--el 10] [--zoom 1] [--look comic]
  *                    [--inspect gitter] [--light mondnacht] [--view Gesicht] [--skeleton] [--webgl] [--size 900x900] [--out file.png]
  *
+ * --prefix path/ puts numbered pictures elsewhere, so that two calls can run side by side.
  * Several frames in one go: --shots '[{"clip":"Idle","t":1},{"clip":"Slam","t":1.35,"az":60}]'
  * Feedback from the viewer carries such an object, with exact camera: {"clip":..,"t":..,"az":..,"el":..,"distance":..,"target":[x,y,z]}
  */
@@ -14,7 +15,7 @@ import { grab, open, root } from './browser.mjs';
 
 const { values: o, positionals } = parseArgs({
   allowPositionals: true,
-  options: Object.fromEntries(['clip', 't', 'az', 'el', 'zoom', 'look', 'inspect', 'light', 'view', 'size', 'out', 'shots'].map((k) => [k, { type: 'string' }]).concat([['webgl', { type: 'boolean' }], ['skeleton', { type: 'boolean' }]])),
+  options: Object.fromEntries(['clip', 't', 'az', 'el', 'zoom', 'look', 'inspect', 'light', 'view', 'size', 'out', 'prefix', 'shots'].map((k) => [k, { type: 'string' }]).concat([['webgl', { type: 'boolean' }], ['skeleton', { type: 'boolean' }]])),
 });
 const id = positionals[0];
 if (!id) throw new Error('usage: npm run shoot -- <id> [options]');
@@ -39,7 +40,7 @@ try {
       api.warm(3);
       await api.run(c.clip ?? st.model.asset.defaultClip, Number(c.t ?? 0.8));
     }, shot);
-    const out = o.out && shots.length === 1 ? o.out : join(root, '.forge', id, `shot_${i}.png`);
+    const out = o.out && shots.length === 1 ? o.out : `${o.prefix ?? join(root, '.forge', id) + '/'}shot_${i}.png`;
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, await grab(s.page));
     console.log(out);

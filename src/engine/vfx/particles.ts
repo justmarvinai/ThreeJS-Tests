@@ -161,3 +161,27 @@ export function burst(o: { color: string; count?: number; speed?: number; size?:
   });
   return oneShot(e, start, life * 1.2);
 }
+
+/** The reverse of a burst: splinters are drawn in from all sides and meet in the middle. */
+export function implode(o: { color: string; count?: number; radius?: number; size?: number; life?: number }): OneShot {
+  const { count = 70, radius = 1.6, size = 0.04, life = 0.6 } = o;
+  const c = uniform(new Color(o.color));
+  const start = uniform(-1e3);
+  const e = sprites(count, (origin) => {
+    const late = rnd(1).mul(0.45);
+    const age = saturate(u.now.sub(start).div(life).sub(late).div(0.55));
+    const a = rnd(2).mul(TAU).add(age.mul(1.8));
+    const y = rnd(3).mul(2).sub(1);
+    const flat = float(1).sub(y.mul(y)).max(0).sqrt();
+    const r = float(1).sub(pow(age, 2.2)).mul(rnd(4).mul(0.5).add(0.6)).mul(radius);
+    const w = origin.add(vec3(cos(a).mul(flat), y, sin(a).mul(flat)).mul(r));
+    return {
+      position: vec3(w.x, max(w.y, 0.015), w.z),
+      scale: vec2(smoothstep(0, 0.25, age).mul(size).mul(rnd(5).add(0.6))),
+      color: mix(c.mul(1.4), c.mul(6), age),
+      opacity: shard().mul(smoothstep(0, 0.2, age)).mul(smoothstep(1, 0.96, age)),
+      rotation: rnd(9).mul(TAU).add(age.mul(5)),
+    };
+  });
+  return oneShot(e, start, life);
+}

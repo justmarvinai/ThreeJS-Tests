@@ -1,6 +1,6 @@
 import { useDeferredValue, useMemo, useState, type CSSProperties, type PointerEvent } from 'react';
 import { Search } from 'lucide-react';
-import { assets, kindLabel, styleById, styles } from '../catalog/catalog';
+import { assets, kindLabel, rarityLabel, styleById, styles } from '../catalog/catalog';
 import type { AssetEntry, AssetKind } from '../catalog/types';
 import { Link } from './router';
 import './library.css';
@@ -22,7 +22,7 @@ function Niche({ asset, large }: { asset: AssetEntry; large: boolean }) {
   };
   const n = asset.stats.clips.length;
   return (
-    <li className={large ? 'niche large' : 'niche'} style={{ '--paint': asset.niche } as CSSProperties}>
+    <li className={['niche', large && 'large', asset.hero?.rarity].filter(Boolean).join(' ')} style={{ '--paint': asset.niche } as CSSProperties}>
       <Link href={`/modell/${asset.id}`} onPointerMove={turn} onPointerLeave={() => setFrame(null)}>
         <span className="box">
           {asset.thumb && <img src={asset.thumb} alt="" className={frame === null ? '' : 'away'} />}
@@ -36,7 +36,7 @@ function Niche({ asset, large }: { asset: AssetEntry; large: boolean }) {
         <span className="plate">
           <strong>{asset.name}</strong>
           <span>
-            {kindLabel[asset.kind][0]}, {n} {n === 1 ? 'Animation' : 'Animationen'}
+            {asset.hero ? `${rarityLabel[asset.hero.rarity]}er Held` : kindLabel[asset.kind][0]}, {n} {n === 1 ? 'Animation' : 'Animationen'}
           </span>
         </span>
         <span className={`state ${asset.status}`}>{statusLabel[asset.status]}</span>
@@ -52,7 +52,7 @@ export function Library() {
 
   const kinds = useMemo(() => (Object.keys(kindLabel) as AssetKind[]).map((k) => ({ k, n: assets.filter((a) => a.kind === k).length })).filter((x) => x.n), []);
   const shown = assets.filter(
-    (a) => (kind === 'all' || a.kind === kind) && (!needle || [a.name, a.summary, ...a.tags, styleById(a.style)?.name ?? ''].some((s) => s.toLowerCase().includes(needle))),
+    (a) => (kind === 'all' || a.kind === kind) && (!needle || [a.name, a.summary, a.hero?.title ?? '', ...(a.hero?.abilities.map((x) => x.name) ?? []), ...a.tags, styleById(a.style)?.name ?? ''].some((s) => s.toLowerCase().includes(needle))),
   );
   const filtered = kind !== 'all' || !!needle;
   // the newest model gets the big compartment; empty ones complete the last shelf

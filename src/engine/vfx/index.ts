@@ -2,18 +2,12 @@
 import { Color, Group, Object3D, PointLight, Vector3 } from 'three/webgpu';
 import type { Anchor, AmbientFx, AssetEntry, EventFx } from '../../catalog/types';
 import { u } from '../uniforms';
+import { Cracks, Dart, Orb, Pillar, Sigil, Spikes, type Shot } from './arcane';
 import { Crescent, Debris, Dust, Feathers, Trail, beam, shockwave } from './meshes';
-import { burst, embers, motes, sparkle } from './particles';
-
-interface Shot {
-  object: Object3D;
-  life: number;
-  startedAt: number;
-  fire(at: Vector3): void;
-  update?(dt: number): void;
-}
+import { burst, embers, implode, motes, sparkle } from './particles';
 
 const v = new Vector3();
+const w = new Vector3();
 
 export class Vfx {
   readonly group = new Group();
@@ -22,6 +16,8 @@ export class Vfx {
   private shots = new Map<EventFx, Shot[]>();
   private trails = new Map<string, { trail: Trail; from: string; to: string }>();
   private live: Shot[] = [];
+  /** one light for all flashes: adding lights later would recompile every material */
+  private flash?: { light: PointLight; startedAt: number; life: number; power: number };
 
   constructor(private asset: AssetEntry, private root: Object3D) {
     for (const fx of asset.vfx ?? []) this.addAmbient(fx);
@@ -97,6 +93,20 @@ export class Vfx {
         return new Feathers(e.color, e.count, e.speed, e.size, e.life, e.up);
       case 'crescent':
         return new Crescent(e.color, e.size, e.speed, e.life, e.yaw, e.tilt);
+      case 'implode':
+        return implode(e);
+      case 'orb':
+        return new Orb(e.color, e.radius, e.life);
+      case 'pillar':
+        return new Pillar(e.color, e.radius, e.height, e.life);
+      case 'spikes':
+        return new Spikes(e.color, e.count, e.radius, e.size, e.life);
+      case 'cracks':
+        return new Cracks(e.color, e.radius, e.life, e.count);
+      case 'sigil':
+        return new Sigil(e.color, e.radius, e.life);
+      case 'dart':
+        return new Dart(e.color, e.size, e.life, e.flight);
       default:
         return null;
     }
@@ -112,6 +122,13 @@ export class Vfx {
       }
       return;
     }
+    if (e.fx === 'flash') {
+      if (this.flash) return;
+      const light = new PointLight(new Color(e.color), 0, 6, 1.6);
+      this.group.add(light);
+      this.flash = { light, startedAt: -1e3, life: 1, power: 0 };
+      return;
+    }
     const s = this.make(e);
     if (!s) return;
     this.group.add(s.object);
@@ -124,6 +141,14 @@ export class Vfx {
       return;
     }
     if (e.fx === 'trail') return;
+    if (e.fx === 'flash') {
+      const f = this.flash!;
+      this.locate(e.at, f.light.position);
+      f.light.color.set(e.color);
+      f.light.distance = e.distance ?? 6;
+      Object.assign(f, { startedAt: u.now.value, life: e.life ?? 0.5, power: e.intensity });
+      return;
+    }
     const pool = this.shots.get(e)!;
     let s = pool.find((p) => u.now.value - p.startedAt > p.life);
     if (!s) {
@@ -132,7 +157,7 @@ export class Vfx {
       this.group.add(s.object);
       pool.push(s);
     }
-    s.fire(this.locate(e.at, v));
+    s.fire(this.locate(e.at, v), e.fx === 'dart' ? this.locate(e.to, w) : undefined);
     this.live.push(s);
   }
 
@@ -158,6 +183,11 @@ export class Vfx {
       if (!alive) s.object.visible = false;
       return alive;
     });
+    if (this.flash) {
+      const { light, startedAt, life, power } = this.flash;
+      const k = Math.min((u.now.value - startedAt) / life, 1);
+      light.intensity = power * (1 - k) ** 2.2 * Math.min(k * 14 + 0.35, 1) * u.glow.value * (1 - u.clay.value);
+    }
     this.shake *= Math.exp(-dt * 6.5);
   }
 
@@ -168,6 +198,7 @@ export class Vfx {
       s.startedAt = -1e3;
     }
     this.live = [];
+    if (this.flash) this.flash.startedAt = -1e3;
     this.shake = 0;
   }
 

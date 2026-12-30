@@ -311,6 +311,9 @@ class Spring:
     # plates that lie on top of the cloth: (bone, outward normal at rest). The cloth never comes
     # closer to them than it is at rest. List their springs first.
     under: Sequence[tuple[str, tuple]] = ()
+    sail: float = 0.0            # how much of the clip's own wind it catches
+    bend: float | None = None    # most degrees a link may leave its parent (not the first one): no folds
+    lay: bool = False            # cloth that reaches `floor` spreads out instead of dipping into it
 
 
 @dataclass
@@ -321,6 +324,8 @@ class Clip:
     loop: bool = True
     springs: bool = True
     ground: bool = False   # lift the body whenever it would sink (falls, rolls, deaths)
+    loose: tuple = ()      # bones (by prefix) that lie around on their own and do not carry the body
+    wind: Callable[[float], tuple] | None = None  # t -> acceleration, for springs with `sail`
 
 
 def _push_out(p, G, P, rig, sp, frame):
@@ -346,7 +351,7 @@ def _push_out(p, G, P, rig, sp, frame):
     return p
 
 
-def _simulate(rig: Rig, poses: list[Pose], springs: Sequence[Spring], loop: bool) -> list[Pose]:
+def _simulate(rig: Rig, poses: list[Pose], springs: Sequence[Spring], loop: bool, wind=None) -> list[Pose]:
     n = len(poses)
     order = [0] * 45 + list(range(n)) if not loop else list(range(n - 1)) * 4
     keep_from = len(order) - (n if not loop else n - 1)
@@ -360,7 +365,7 @@ def _simulate(rig: Rig, poses: list[Pose], springs: Sequence[Spring], loop: bool
             G, P = cur.world()
             k = sp.stiff
             frame = G[rig.parent[sp.bones[0]]]
-            for b in sp.bones:
+            for link, b in enumerate(sp.bones):
                 par = rig.parent[b]
                 head = P[par] + G[par] @ (rig.head[b] - rig.head[par])
                 rest = rig.tail[b] - rig.head[b]
@@ -370,6 +375,8 @@ def _simulate(rig: Rig, poses: list[Pose], springs: Sequence[Spring], loop: bool
                 acc = V((0, 0, -9.81 * sp.gravity))
                 if sp.wind:
                     acc = acc + V(sp.wind(time))
+                if wind and sp.sail:
+                    acc = acc + V(wind(time)) * sp.sail
                 nx = x + (x - px) * sp.damp + (target - x) * k + acc * dt * dt
                 if sp.behind:
                     bb, y = sp.behind
@@ -389,7 +396,17 @@ def _simulate(rig: Rig, poses: list[Pose], springs: Sequence[Spring], loop: bool
                         nx = nx - n_ * over
                 if sp.floor is not None and nx.z < sp.floor:
                     nx.z = sp.floor
+                if sp.bend and link:
+                    way, want = (nx - head).normalized(), (target - head).normalized()
+                    over = way.angle(want, 0.0) - math.radians(sp.bend)
+                    if over > 0:
+                        nx = head + Quaternion(way.cross(want).normalized(), over) @ way
                 nx = head + (nx - head).normalized() * rest.length
+                if sp.lay and sp.floor is not None and nx.z < sp.floor and abs(sp.floor - head.z) < rest.length:
+                    dz = sp.floor - head.z
+                    flat = V((nx.x - head.x, nx.y - head.y, 0))
+                    flat = flat.normalized() if flat.length > 1e-5 else V((0, 1, 0))
+                    nx = head + flat * math.sqrt(rest.length ** 2 - dz * dz) + V((0, 0, dz))
                 state[b] = (nx, x)
                 qn = (qb @ rest).rotation_difference(nx - head) @ qb
                 cur.q[b] = G[par].inverted() @ qn
@@ -402,8 +419,8 @@ def _simulate(rig: Rig, poses: list[Pose], springs: Sequence[Spring], loop: bool
     return out
 
 
-def _rest_on_ground(rig: Rig, poses, springs, hulls, tol=0.006):
-    loose = {b for s in springs for b in s.bones}
+def _rest_on_ground(rig: Rig, poses, springs, hulls, tol=0.006, skip=()):
+    loose = {b for s in springs for b in s.bones} | {b for b in hulls if skip and b.startswith(tuple(skip))}
     lift = []
     for p in poses:
         G, P = p.world()
@@ -430,7 +447,7 @@ def bake(rig: Rig, clip: Clip, springs: Sequence[Spring] = (), hulls=None) -> li
         clip.fn(p, t)
         poses.append(p)
     if clip.ground and hulls:
-        _rest_on_ground(rig, poses, springs, hulls)
+        _rest_on_ground(rig, poses, springs, hulls, skip=clip.loose)
     if springs and clip.springs and n > 2:
-        poses = _simulate(rig, poses, springs, clip.loop)
+        poses = _simulate(rig, poses, springs, clip.loop, clip.wind)
     return poses

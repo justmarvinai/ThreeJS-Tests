@@ -1,4 +1,4 @@
-import type { AssetEntry, AssetMeta, ModelStats, StyleEntry } from './types';
+import type { AssetEntry, AssetMeta, ModelStats, StyleEntry, Rarity } from './types';
 
 const metas = import.meta.glob<AssetMeta>('/library/assets/*/asset.json', { eager: true, import: 'default' });
 const stats = import.meta.glob<ModelStats>('/library/assets/*/model.json', { eager: true, import: 'default' });
@@ -38,6 +38,7 @@ export const styles: StyleEntry[] = Object.entries(styleFiles).map(([path, s]) =
 export const assetById = (id: string) => assets.find((a) => a.id === id);
 export const styleById = (id: string) => styles.find((s) => s.id === id);
 
+export const rarityLabel: Record<Rarity, string> = { common: 'Gewöhnlich', uncommon: 'Ungewöhnlich', rare: 'Selten', epic: 'Episch', legendary: 'Legendär' };
 export const kindLabel: Record<AssetEntry['kind'], [one: string, many: string]> = {
   character: ['Charakter', 'Charaktere'],
   monster: ['Monster', 'Monster'],

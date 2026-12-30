@@ -6,6 +6,8 @@ Bibliothek für Three.js-Modelle eines künftigen Spiels: Charaktere, Monster un
 
 ## Auftrag
 
+Ziel ist ein **Hero Collector wie Raid: Shadow Legends**, komplett in Low-Poly: sehr viele verschiedene Helden, die zusammen wie eine Welt wirken (Stil von Moosgolem und Kestrel Guard). Ein Held braucht: Idle, Walk, auf den Gegner zulaufen, Hit, Death und seine Fähigkeiten (legendär: vier). Oft kommt ein Bild, manchmal soll das ganze Konzept hier entstehen.
+
 Der Nutzer schickt Bilder (meist aus ChatGPT; Figuren in A- oder T-Pose, Props normal). **Alles ist Low-Poly**, weil das geplante Spiel Low-Poly ist: Modelle und Effekte. Daraus entsteht ein komplettes Modell: modelliert, geriggt, animiert, mit Effekten. Maßstab ist das Bild: Er erwartet es 1:1. Nichts dazuerfinden, nichts vereinfachen. Dazu maximales Detail, starkes Licht und starke VFX. Wie modelliert wird, ist frei.
 
 ## Von einem Bild zum fertigen Modell
@@ -13,13 +15,23 @@ Der Nutzer schickt Bilder (meist aus ChatGPT; Figuren in A- oder T-Pose, Props n
 1. **Bild ablegen:** `library/assets/<id>/reference/front.png` (id: klein, a-z, 0-9, Bindestrich). Weitere Ansichten als `side.png`, `back.png`, `sheet.png`. In `asset.json` unter `references` eintragen.
 2. **Bild genau lesen:** Proportionen in Köpfen, Silhouette, jedes Einzelteil, Materialien, Farbwerte (Pixel messen, nicht schätzen), Asymmetrien, Details an Rändern. Liste der Teile anlegen, bevor Code entsteht.
 3. **Stil bestimmen:** passt ein Eintrag in `library/styles/`? Sonst neuen Stil anlegen. Stile mit Status `favorit` sind gesetzt: Regeln und Palette übernehmen. `verworfen` nicht wieder verwenden.
-4. **`build.py` schreiben.** Vorlagen: `kestrel-guard` (Mensch, Rüstung, Stoff, Hände, Waffe in der Hand, Kampfanimationen) und `moosgolem` (Monster, Steine, Zerfall).
+4. **`build.py` schreiben.** Vorlagen: `kestrel-guard` (Mensch, Rüstung, Stoff, Hände, Schwert), `nocthar` (eigener Entwurf, Stangenwaffe, Magie, schwebende Teile, Umhang; nutzt den Kampfbaukasten `forge/kit/fighter.py`) und `moosgolem` (Monster, Steine, Zerfall).
 5. **Form prüfen:** `npm run forge -- <id> --draft --sheet` und `npm run compare -- <id> --view front,side,back`. Erst Silhouette, dann Einzelteile (`--part 0,0,1,0.35` zoomt z. B. auf den Kopf). Farben im Licht `studio` oder `arena` vergleichen. Wiederholen, bis Abweichungen nur noch mit Absicht bestehen.
 6. **Animieren.** Figuren mindestens: Ruhepose, Idle, Walk, Run (wenn es rennt), Attack, Hit, Death. Dazu, was die Figur besonders macht, bei Kämpfern mehrere Angriffe und ein bis zwei Spezialangriffe. Props: was sie im Spiel tun. Bewegung mit `npm run strip` prüfen, siehe „Animieren“.
 7. **Effekte und Licht** in `asset.json` (`vfx`, `events`, `light`, `glow`). Zeitpunkte aus den Animationen ableiten.
 8. **Ansehen, nicht annehmen:** `npm run shoot` für jeden Clip an seinen wichtigen Momenten, auch von hinten und nah am Gesicht. `--audit` meldet Teile, die im Boden versinken.
 9. **Abschließen:** `npm run forge -- <id>`, `npm run thumbs -- <id>`, `npm run check`, `npm run ui`. Status `review` setzen, committen, pushen.
 10. Dem Nutzer Bilder schicken (Vergleich und Szenen) und nach seinem Urteil fragen.
+
+## Eigene Helden entwerfen
+
+Wenn kein Bild kommt, entsteht das Konzept hier. So lief es bei Nocthar:
+
+- Erst eine Idee, die man in einem Satz sagen kann („hat einen Mond zerbrochen und trägt die Stücke“), dann alles daraus ableiten: Silhouette, Waffe, Schmuck, Farben, alle vier Fähigkeiten.
+- Wie bei Raid: übergroße Schultern, klare Silhouette auch als kleines Bild, ein Zeichen über dem Kopf, eine leuchtende Energiequelle, asymmetrisch. Gesicht als Maske oder Helm, nicht weich oder niedlich.
+- Verbindung zur Welt: gleiches Gold, helle breite Kanten, gleiche Metall- und Stoffbehandlung wie beim Ritter, Gestein wie beim Golem.
+- Fähigkeiten steigern sich: 1 schneller Angriff ohne Abklingzeit, 2 und 3 mit eigener Mechanik, 4 der große Moment (2 bis 3 Sekunden Aufbau, ein Einschlag, Rückkehr in die Ruhepose). Alle Clips beginnen und enden in der Idle-Pose.
+- `hero` in `asset.json` füllen (Titel, Seltenheit, Fraktion, Rolle, Fähigkeiten mit Clip, Text, Abklingzeit). Der Viewer zeigt daraus die Heldenkarte.
 
 ## Urteile festhalten
 
@@ -39,7 +51,8 @@ Rückmeldungen aus dem Viewer enden mit `Ansicht: {…}`. Das Objekt passt direk
 - 1:1 wie auf den Bildern, „sehr, sehr gutes Detail“.
 - Animationen sind ihm besonders wichtig: Waffe gut in der Hand, Lauf, Schläge und besondere Attacken „richtig, richtig gut“.
 - Abgelehnt und gelöscht: „Fuchsläuferin“ („sieht absolut scheiße aus“). Sie war ohne Vorlage erfunden: niedlich, großer Kopf, weiches Gesicht. Menschen nicht so bauen. Die „Schatztruhe“ wollte er vorerst nicht behalten. Der Moosgolem bleibt.
-- Noch kein Urteil zu Kestrel Guard.
+- Für den Hero Collector soll das Konzept eines Helden auch ganz hier entstehen. Nocthar (legendär) ist der erste, sein Urteil steht noch aus.
+- **Freigegeben:** Kestrel Guard („Perfekt, der ist gut geworden“) und Moosgolem („sieht auch sehr gut aus“). Der Stil „Facetten“ ist damit gesetzt.
 
 ## Befehle
 
@@ -48,6 +61,7 @@ Rückmeldungen aus dem Viewer enden mit `Ansicht: {…}`. Das Objekt passt direk
 | `npm run dev` | Website lokal |
 | `npm run forge -- <id\|all> [--draft] [--sheet [rest\|clips]] [--audit]` | Blender baut `model.glb` und `model.json`; `--draft` ohne GLB, `--sheet` Kontaktbogen in `.forge/<id>/` |
 | `npm run shoot -- <id> --clip Slam --t 1.3 --az 30` | Bild aus der echten Engine; Optionen im Kopf von `tools/shoot.mjs` |
+| `… shoot -- <id> --prefix ordner/ --shots '[…]'` | legt nummerierte Bilder woanders ab, damit zwei Aufrufe nebeneinander laufen können |
 | `npm run strip -- <id> --clip Walk,Slash --n 8 --az=90 [--from --to --light studio --full]` | Bildstreifen eines Clips, um Bewegung zu beurteilen (1 bis 2 Sekunden pro Bild; negative Winkel als `--az=-20`) |
 | `npm run compare -- <id> [--view front,side] [--ref bild.png] [--part x,y,w,h]` | Modell neben der Vorlage, Umriss über der Vorlage, Deckung in Prozent (`--crop` schneidet eine Figur aus einem Bogen) |
 | `npm run thumbs -- <id\|all>` | `thumb.webp` und `turntable.webp` für die Bibliothek |
@@ -61,14 +75,14 @@ Neue Umgebung ohne `.venv`: `python3 -m venv .venv && .venv/bin/pip install -r f
 ```
 library/assets/<id>/   asset.json (von Hand), build.py, reference/, erzeugt: model.glb, model.json, *.webp
 library/styles/        ein JSON pro Stil: Palette, Regeln, Status, Urteil
-forge/kit/             Baukasten für Blender: geo (Formen), rig, anim, export (AO, GLB), preview
+forge/kit/             Baukasten für Blender: geo (Formen), rig, anim, fighter (Kämpfer mit Waffe), export (AO, GLB), preview
 src/engine/            Bühne ohne React, für das Spiel wiederverwendbar: Stage, Model, materials, lights, looks, post, vfx/
 src/catalog/           liest library/ per import.meta.glob ein; neue Ordner erscheinen automatisch
 src/ui/                Bibliothek, Viewer, Feedback
 tools/                 Befehle von oben
 ```
 
-Neue Materialien: `forge/kit/export.py` (`MATERIALS`) **und** `src/engine/materials.ts` (`recipes`). Neue Effekte: `src/catalog/types.ts` und `src/engine/vfx/`.
+Neue Materialien: `forge/kit/export.py` (`MATERIALS`) **und** `src/engine/materials.ts` (`recipes`). Neue Effekte: `src/catalog/types.ts` und `src/engine/vfx/` (`arcane.ts` hat Magie: Schwerkraftkugel, Lichtsäule, Kristalle, Bodenrisse, Siegel, Geschosse, Lichtblitz).
 
 ## Animieren (Lehren aus Kestrel Guard)
 
@@ -78,6 +92,11 @@ Neue Materialien: `forge/kit/export.py` (`MATERIALS`) **und** `src/engine/materi
 - Fußziele zählen relativ zur Wurzel, deren Höhe nicht noch einmal addieren.
 - Stoff und lose Platten sind Federn (`Spring`); `avoid` hält sie von den Beinen fern, `under` unter den Platten darüber, `floor` vom Boden.
 - Gelenke in tiefen Posen von nah ansehen (Knie, Hals, Hüfte): dort klaffen Lücken, die in der Ruhepose niemand sieht. Polster unter Platten legen, Kragen bis in den Helm führen.
+- Neue Kämpfer nehmen `Fighter` aus `forge/kit/fighter.py`: Kanäle für Körper, Waffe, freie Hand (`lh`, `lfin`, `lpalm`, `lhand`), aufgesetzte Waffe (`world=1`), losgelassene Waffe (`hold=0`). Was am Körper hängt, folgt in der Funktion `dress`.
+- Führt die Klinge nach links am Körper vorbei, kreuzen die Arme: die untere Hand am Schaft nachrücken lassen (`gap` kleiner), sonst verliert sie den Griff.
+- Umhang: `Spring` mit `sail` fängt den Fahrtwind des Clips (`wind=` am Clip), `bend` verhindert Knicke, `lay` breitet ihn am Boden aus. Im Tod drückt Wind nach unten ihn auf den Körper.
+- Beim Sturz tragen nur Körperteile (`ground=True`, `loose=("Weapon", …)`), sonst hebt eine liegende Waffe die ganze Figur an. Liegend die Füße strecken (Fersenhub um 165), kniend bleiben die Zehen flach.
+- Schwebende Teile hängen in Weltkoordinaten an einer geglätteten Brustpose (`Champion.clip` in `nocthar`), so ziehen sie weich nach.
 - Zeigt das Bild Aktionsposen: unter `references` mit `clip`, `t`, `azimuth` eintragen und die Animation genau durch diese Pose führen (`compare --view datei.webp`).
 
 ## Konventionen
@@ -91,6 +110,7 @@ Neue Materialien: `forge/kit/export.py` (`MATERIALS`) **und** `src/engine/materi
 - Flächen müssen nach außen zeigen, sonst sind sie in Echtzeit unsichtbar (`Mesh.outward()`; Blender-Vorschauen verbergen den Fehler). Bei Innenseiten danach bewusst umdrehen.
 - `apart=("Weapon",)` in den Optionen von `build.py` verschattet die Waffe für sich, sonst brennt der Schatten der Ruhepose in den Griff. `ao_floor` begrenzt die Verschattung je Material.
 - `reach` in `asset.json` (Meter je Clip) lässt die Kamera bei ausladenden Angriffen zurückweichen, `plinth` setzt den Radius des Sockels.
+- Lichtblitze (`flash`) sparsam: über etwa 15 in Körpernähe kippt Gold ins Neongelbe.
 - `frameHeight` in `asset.json` setzen, wenn eine Animation deutlich über die Ruhepose hinausragt (Deckel, Sprung), sonst schneidet die Kamera oben ab.
 - Richtwerte: bis 30.000 Dreiecke, bis 2 MB pro Modell. Die Tests brechen bei 60.000 und 3 MB ab.
 

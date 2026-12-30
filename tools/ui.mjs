@@ -71,6 +71,16 @@ async function visit(name, options) {
   check(await page.locator('.clips [aria-pressed=true]').evaluate((b) => b.getBoundingClientRect().right <= innerWidth && b.getBoundingClientRect().left >= 0), `${name}: playing clip is in sight`);
   check((await page.locator('.clips [aria-pressed=true]').textContent()) === 'KestrelDive', `${name}: clip from the address`);
   check((await overflow()) <= 0, `${name}: long clip list has no sideways scroll`);
+  await page.goto(`${url}/modell/nocthar?webgl&quality=spar`);
+  await page.locator('.clips button:enabled').first().waitFor();
+  if (!(await page.locator('.hero:visible').count())) await page.getByRole('button', { name: 'Einstellungen', exact: true }).click();
+  await page.locator('.hero:visible').getByRole('button', { name: /Mondsturz/ }).click();
+  check((await page.locator('.clips [aria-pressed=true]').textContent()) === 'Moonfall', `${name}: ability plays its clip`);
+  check(await page.locator('.hero:visible').getByText('Setzt den Mond wieder zusammen').isVisible(), `${name}: ability is explained`);
+  await page.getByLabel('Zeitpunkt in der Animation').fill('2.7');
+  await page.waitForTimeout(2500);
+  await shot('hero');
+  check((await overflow()) <= 0, `${name}: hero has no sideways scroll`);
   await page.goto(`${url}/modell/gibtesnicht`);
   check(await page.getByText('Dieses Fach gibt es nicht.').isVisible(), `${name}: unknown model`);
   await page.close();

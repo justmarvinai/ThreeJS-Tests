@@ -81,8 +81,18 @@ describe.each(ids)('asset %s', (id) => {
     for (const [clip, list] of Object.entries(meta.events ?? {})) for (const e of list) {
       expect(e.t, `${clip} ${e.fx}`).toBeLessThanOrEqual(clips.get(clip)!.duration);
       if ('at' in e) anchor(e.at, `${clip} ${e.fx} at ${e.at}`);
+      if (e.fx === 'dart') anchor(e.to, `${clip} dart to ${e.to}`);
       if (e.fx === 'trail') [e.from, e.to].forEach((n) => anchor(n, `${clip} trail ${n}`));
     }
+  });
+
+  it('plays a clip for every ability of a hero', () => {
+    if (!meta.hero) return;
+    for (const a of meta.hero.abilities) {
+      expect(a.name && a.text).toBeTruthy();
+      expect(clips.has(a.clip), `clip ${a.clip}`).toBe(true);
+    }
+    if (meta.hero.rarity === 'legendary') expect(meta.hero.abilities).toHaveLength(4);
   });
 
   it('uses only materials the engine knows', () => {

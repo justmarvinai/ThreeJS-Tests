@@ -1,6 +1,7 @@
 {
   "name": "Facetten",
-  "status": "probe",
+  "status": "favorit",
+  "verdict": "Gesetzt für das ganze Spiel. Zum Ritter: „Perfekt, der ist gut geworden.“ Zum Moosgolem: „sieht auch sehr gut aus“. Neue Helden sollen so aussehen, dass alles zusammenpasst und sich wie eine Welt anfühlt.",
   "summary": "Reines Low-Poly: klare Flächen, helle Kanten, satte Farben. Viele echte Einzelteile statt Texturen oder weicher Rundungen.",
   "palette": [
     { "name": "Stahl", "hex": "#566275" },
@@ -10,7 +11,11 @@
     { "name": "Leder", "hex": "#4a342b" },
     { "name": "Schiefer", "hex": "#6b7489" },
     { "name": "Moos", "hex": "#6f9a35" },
-    { "name": "Glut", "hex": "#ff8a1f" }
+    { "name": "Glut", "hex": "#ff8a1f" },
+    { "name": "Nachtblau", "hex": "#40447a" },
+    { "name": "Violett", "hex": "#55357f" },
+    { "name": "Mondstein", "hex": "#bbb6c9" },
+    { "name": "Mondlicht", "hex": "#79c4ff" }
   ],
   "rules": [
     "Jede Fläche ist flach schattiert und variiert leicht in der Helligkeit.",
