@@ -48,7 +48,7 @@
 .niche.epic { --tier: var(--epic); }
 .niche.legendary { --tier: var(--legendary); }
 .niche:is(.common, .uncommon, .rare, .epic, .legendary) .box { outline: 2px solid var(--tier); outline-offset: -2px; }
-.tier { position: absolute; left: 50%; bottom: 100%; translate: -50% 50%; display: flex; gap: 3px; padding: 3px 7px; border-radius: 4px; background: #142126; box-shadow: 0 1px 3px rgb(0 0 0 / 0.5); }
+.tier { position: absolute; left: 50%; bottom: 100%; translate: -50% 44%; display: flex; gap: 3px; padding: 3px 7px; border-radius: 4px; background: #142126; box-shadow: 0 1px 3px rgb(0 0 0 / 0.5); }
 .tier i { width: 8px; height: 8px; rotate: 45deg; scale: 0.82; background: linear-gradient(135deg, color-mix(in oklab, var(--tier), white 45%), var(--tier) 55%); }
 .niche:not(.vacant) .box::before { /* contact shadow */
   content: ''; position: absolute; left: 50%; bottom: 2%; width: 74%; height: 10%; translate: -50% 0; border-radius: 50%;
@@ -65,6 +65,7 @@
   background: linear-gradient(174deg, var(--brass-light), var(--brass) 46%, #b98a3a);
   box-shadow: 0 1px 0 rgb(255 255 255 / 0.5) inset, 0 2px 4px rgb(0 0 0 / 0.45);
 }
+.plate:has(.tier) { padding-top: 10px; }
 .plate::before, .plate::after { content: ''; position: absolute; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: #6d4f1c; box-shadow: 0 1px 0 rgb(255 255 255 / 0.5); }
 .plate::before { left: 7px; }
 .plate::after { right: 7px; }

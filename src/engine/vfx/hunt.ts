@@ -99,7 +99,7 @@ export class Stag implements Shot {
     const heat: N = smoothstep(0.16, 0, this.born.sub(ph)).add(smoothstep(0.14, 0, ph.sub(this.gone)));
     const rim: N = pow(float(1).sub(saturate(normalView.dot(positionViewDirection).abs())), 2);
     const light: N = k.add(rim.mul(0.45));
-    skin.colorNode = mix(mix(c.mul(vec3(0.10, 0.17, 0.12)), c.mul(vec3(0.62, 0.80, 0.55)), smoothstep(0.16, 0.50, light)), mix(c, vec3(1), 0.68).mul(1.45), smoothstep(0.46, 0.92, light)).add(c.mul(heat).mul(1.6));
+    skin.colorNode = mix(mix(c.mul(vec3(0.10, 0.17, 0.12)), c.mul(vec3(0.62, 0.80, 0.55)), smoothstep(0.16, 0.50, light)), mix(c, vec3(1), 0.68).mul(1.45), smoothstep(0.36, 0.80, light)).add(c.mul(heat).mul(1.6));
     skin.opacityNode = step(ph, this.born).mul(step(this.gone, ph)).mul(light.mul(0.45).add(0.52).clamp(0, 1));
     skin.alphaTest = 0.3;
     skin.transparent = true;
@@ -263,13 +263,14 @@ export class Thorns implements Shot {
     const c = uniform(new Color(color));
     const pos: number[] = [], shut: number[] = [], base: number[] = [], tone: number[] = [], along: number[] = [], late: number[] = [], vein: number[] = [];
     const N = 7, S = 5;
-    const add = (tri: { o: Vector3; s: Vector3; w: number }[], b: Vector3, inner: Vector3, tn: number, delay: number, lit: number) => {
+    const add = (tri: { o: Vector3; s: Vector3; w: number; lit?: number }[], b: Vector3, inner: Vector3, tn: number, delay: number) => {
       const n = tri[1].o.clone().sub(tri[0].o).cross(tri[2].o.clone().sub(tri[0].o));
       if (n.dot(tri[0].o.clone().sub(inner)) < 0) tri = [tri[0], tri[2], tri[1]];
-      for (const v of tri) { pos.push(...v.o.toArray()); shut.push(...v.s.toArray()); base.push(...b.toArray()); tone.push(tn); along.push(v.w); late.push(delay); vein.push(lit); }
+      for (const v of tri) { pos.push(...v.o.toArray()); shut.push(...v.s.toArray()); base.push(...b.toArray()); tone.push(tn); along.push(v.w); late.push(delay); vein.push(v.lit ?? 0); }
     };
     const root = (a: number, r: number, h: number, thick: number, delay: number, lean: number) => {
       const out = new Vector3(Math.cos(a), 0, Math.sin(a)), side = new Vector3(-out.z, 0, out.x), b = out.clone().multiplyScalar(r).setY(-0.12);
+      const seam = Math.floor(rnd() * S); // one glowing vein winds up along an edge of the root
       const twist = (rnd() - 0.5) * 0.5, wob = Array.from({ length: N + 1 }, () => [(rnd() - 0.5) * 0.10, (rnd() - 0.5) * 0.10]);
       // the same root twice: standing open like a claw, and bent over the middle
       const open = (w: number) => b.clone().addScaledVector(out, lean * h * w * w * 0.55 + wob[Math.round(w * N)][0] * w).addScaledVector(side, twist * h * w * w * 0.4 + wob[Math.round(w * N)][1]).setY(-0.12 + h * w * (1 - 0.12 * w));
@@ -284,10 +285,9 @@ export class Thorns implements Shot {
       }));
       for (let i = 0; i < N; i++) for (let k = 0; k < S; k++) {
         const l = (k + 1) % S, w = i / N, f = 0.34 + 0.5 * rnd() + (k === 1 ? 0.2 : 0);
-        const v = (n: number, j: number) => ({ o: rings[0][n].ring[j], s: rings[1][n].ring[j], w: n / N });
-        const lit = rnd() > 0.80 ? 1 : 0;
-        add([v(i, k), v(i, l), v(i + 1, k)], b, rings[0][i].p, f, delay, lit);
-        add([v(i + 1, k), v(i, l), v(i + 1, l)], b, rings[0][i].p, f * (0.85 + 0.3 * w), delay, lit);
+        const v = (n: number, j: number) => ({ o: rings[0][n].ring[j], s: rings[1][n].ring[j], w: n / N, lit: j === seam ? 1 : 0 });
+        add([v(i, k), v(i, l), v(i + 1, k)], b, rings[0][i].p, f, delay);
+        add([v(i + 1, k), v(i, l), v(i + 1, l)], b, rings[0][i].p, f * (0.85 + 0.3 * w), delay);
       }
       // thorns: three-sided, pale at the point
       for (let i = 1; i < N; i++) for (let q = 0; q < 2; q++) {
@@ -297,7 +297,7 @@ export class Thorns implements Shot {
           return [root_.clone().addScaledVector(o.d, -wd), root_.clone().addScaledVector(o.d, wd * 0.6).addScaledVector(m, wd), root_.clone().addScaledVector(o.d, wd * 0.6).addScaledVector(m, -wd), root_.clone().addScaledVector(n, len).addScaledVector(o.d, len * 0.45)];
         });
         const mid = spike[0][0].clone().add(spike[0][1]).add(spike[0][2]).divideScalar(3), v = (j: number) => ({ o: spike[0][j], s: spike[1][j], w: i / N });
-        for (const [x, y] of [[0, 1], [1, 2], [2, 0]]) add([v(x), v(y), v(3)], b, mid, 0.95 + 0.25 * rnd(), delay, 0);
+        for (const [x, y] of [[0, 1], [1, 2], [2, 0]]) add([v(x), v(y), v(3)], b, mid, 0.95 + 0.25 * rnd(), delay);
       }
     };
     for (let i = 0; i < count; i++) root(((i + rnd() * 0.5) / count) * TAU, radius * (0.92 + 0.16 * rnd()), height * (0.86 + 0.28 * rnd()), 0.082 + 0.022 * rnd(), (i % 3) * 0.035 + 0.03 * rnd(), 0.55 + 0.3 * rnd());
@@ -315,7 +315,7 @@ export class Thorns implements Shot {
     m.positionNode = mix(b0, at, vec3(up.mul(0.5).add(0.5).mul(step(0.001, up)), up, up.mul(0.5).add(0.5).mul(step(0.001, up)))).toVar();
     const bark = vec3(0.135, 0.092, 0.058), pale = vec3(0.62, 0.52, 0.36);
     m.colorNode = mix(mix(bark.mul(0.45), bark.mul(1.7), k.mul(0.9)), pale, smoothstep(0.92, 1.12, k));
-    m.emissiveNode = c.mul(v.mul(1.5).add(smoothstep(0.35, 0, w).mul(0.10))).mul(this.heat).mul(sin(this.time.mul(9).sub(w.mul(7))).mul(0.25).add(0.9)).mul(u.glow);
+    m.emissiveNode = c.mul(pow(v, 3.5).mul(1.5).mul(float(1.1).sub(w)).add(smoothstep(0.35, 0, w).mul(0.10))).mul(this.heat).mul(sin(this.time.mul(9).sub(w.mul(7))).mul(0.25).add(0.9)).mul(u.glow);
     const mesh = new Mesh(g, m);
     mesh.castShadow = true;
     mesh.frustumCulled = false;
@@ -335,7 +335,7 @@ export class Thorns implements Shot {
     this.grow.value = Math.min(t / 0.24, 1.5) * (1 - end) + (end >= 1 ? -1 : 0);
     const c = (t - this.close) / 0.17;
     this.shut.value = c <= 0 ? -0.05 * ease(t / this.close) : pop(c) * (1 + 0.02 * Math.sin(t * 34) * Math.exp(-3 * c * 0.17));
-    this.heat.value = (0.7 * ease(t / 0.2) + 2.2 * (c > 0 ? Math.exp(-2.6 * (t - this.close)) : 0)) * (1 - end);
+    this.heat.value = (0.7 * ease(t / 0.2) + 1.5 * (c > 0 ? Math.exp(-2.6 * (t - this.close)) : 0)) * (1 - end);
     this.object.rotation.y = 0.10 * ease(c);
   }
 }

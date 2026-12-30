@@ -256,7 +256,13 @@ class Pose:
         qf = euler(z=s * yaw) @ euler(y=s * roll) @ euler(x=pitch)
         piv = ball if pitch > 0 else heel
         target = piv + qf @ (ank - piv) + V((x * s, y, z))
-        ql = self.ik(f"{side}UpLeg", f"{side}Leg", f"{side}Foot", target, euler(z=s * (yaw * 0.5 + knee)) @ V((0, -1, 0)))
+        pole = euler(z=s * (yaw * 0.5 + knee)) @ V((0, -1, 0))
+        # a leg that lies flat points where the knee points: let the knee turn along with the leg, or it flips
+        d = target - self.world(f"{side}UpLeg")[1][f"{side}UpLeg"]
+        flat = min(max((math.degrees(d.angle(V((0, 0, -1)))) - 50) / 25, 0), 1)
+        if flat:
+            pole = pole.lerp(V((0, 0, -1)).rotation_difference(d) @ pole, flat * flat * (3 - 2 * flat))
+        ql = self.ik(f"{side}UpLeg", f"{side}Leg", f"{side}Foot", target, pole)
         self.q[f"{side}Foot"] = ql.inverted() @ qf
         self.q[f"{side}ToeBase"] = euler(x=-toe if toe else (-pitch * 0.85 if pitch > 0 else 0))
         return self

@@ -236,6 +236,16 @@ export class Hum {
   }
 }
 
+// smoke lights itself a little, so its facets stay soft and never read as stones
+const haze = (color: string) => {
+  const m = new MeshStandardNodeMaterial({ color: new Color(color), roughness: 1, flatShading: true });
+  m.emissive = new Color(color).multiplyScalar(0.20);
+  return m;
+};
+const GLOWING = new Color('#ffd27a'), CLEAR = new Color('#ffffff'), tint = new Color();
+/** warm from the embers at first, then pale */
+const cooled = (k: number) => tint.copy(GLOWING).lerp(CLEAR, ease(k * 5));
+
 /** Smoke in facets: chunks are born at the source, swell, drift up and crumble. A moving source
  *  draws its path into the air. */
 export class Smoke {
@@ -247,9 +257,8 @@ export class Smoke {
   private next = 0;
   private parts: { p: Vector3; v: Vector3; q: Quaternion; axis: Vector3; born: number; s: number; life: number }[] = [];
   constructor(private o: { color?: string; rate?: number; trail?: number; size?: number; life?: number; count?: number }) {
-    const m = new MeshStandardNodeMaterial({ color: new Color(o.color ?? '#a9a49a'), roughness: 1, flatShading: true });
-    m.emissive = new Color(o.color ?? '#a9a49a').multiplyScalar(0.10);
-    this.object = new InstancedMesh(new IcosahedronGeometry(1, 0), m, o.count ?? 90);
+    this.object = new InstancedMesh(new IcosahedronGeometry(1, 0), haze(o.color ?? '#a9a49a'), o.count ?? 90);
+    for (let i = 0; i < this.object.count; i++) this.object.setColorAt(i, CLEAR);
     this.object.frustumCulled = false;
   }
   update(dt: number) {
@@ -283,8 +292,10 @@ export class Smoke {
       const s = o.s * (0.35 + 1.0 * ease(k * 3)) * (1 - k ** 2.4);
       rot.setFromAxisAngle(o.axis, k * 2.2).multiply(o.q);
       this.object.setMatrixAt(i, mat.compose(o.p, rot, sv.setScalar(Math.max(s, 1e-4))));
+      this.object.setColorAt(i, cooled(k));
     }
     this.object.instanceMatrix.needsUpdate = true;
+    this.object.instanceColor!.needsUpdate = true;
   }
 }
 
@@ -294,9 +305,8 @@ export class Puff implements Shot {
   startedAt = -1e3;
   private parts: { a: Vector3; v: Vector3; q: Quaternion; axis: Vector3; s: number; late: number; born: number }[] = [];
   constructor(color = '#9a948a', private count = 28, private size = 0.13, private spread = 0.35, readonly life = 1.5) {
-    const m = new MeshStandardNodeMaterial({ color: new Color(color), roughness: 1, flatShading: true });
-    m.emissive = new Color(color).multiplyScalar(0.10);
-    this.object = new InstancedMesh(new IcosahedronGeometry(1, 0), m, count);
+    this.object = new InstancedMesh(new IcosahedronGeometry(1, 0), haze(color), count);
+    for (let i = 0; i < count; i++) this.object.setColorAt(i, CLEAR);
     this.object.frustumCulled = false;
     this.object.visible = false;
   }
@@ -321,7 +331,9 @@ export class Puff implements Shot {
       p0.y = Math.max(p0.y + 0.55 * k * k + 0.12 * k, o.s * 0.5);
       rot.setFromAxisAngle(o.axis, out * 2.6).multiply(o.q);
       this.object.setMatrixAt(i, mat.compose(p0, rot, sv.setScalar(Math.max(o.s * Math.min(k * 9, 1) * (0.55 + 0.6 * out) * (1 - k ** 2.6), 1e-4))));
+      this.object.setColorAt(i, cooled(k * 0.7));
     });
     this.object.instanceMatrix.needsUpdate = true;
+    this.object.instanceColor!.needsUpdate = true;
   }
 }

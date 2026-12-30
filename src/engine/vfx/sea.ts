@@ -1,7 +1,7 @@
 /** The sea, all of it built from facets: a breaker with a ship in its crest, a bubble that shelters, splashes. */
 import {
   BoxGeometry, BufferAttribute, BufferGeometry, Color, Euler, Group, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh,
-  MeshStandardNodeMaterial, DoubleSide, OctahedronGeometry, Quaternion, TetrahedronGeometry, Vector3,
+  MeshStandardNodeMaterial, DoubleSide, OctahedronGeometry, Quaternion, Vector3,
 } from 'three/webgpu';
 import { attribute, float, mix, normalView, positionLocal, positionViewDirection, pow, saturate, smoothstep, step, uniform, vec3 } from '../tsl';
 import { u } from '../uniforms';
@@ -14,14 +14,17 @@ const noise = (n: number) => { const x = Math.sin(n * 91.7 + 4.1) * 43758.5; ret
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 
 /** Water you cannot see through: one colour per facet, thin parts lit from within. */
-const water = (shine: number) => {
-  const m = new MeshStandardNodeMaterial({ vertexColors: true, flatShading: true, roughness: 0.32, metalness: 0.05, side: DoubleSide });
-  m.emissiveNode = (attribute('color', 'vec3') as N).mul(attribute('tone', 'float') as N).mul(shine);
+const water = (shine: number, wild?: N) => {
+  const m = new MeshStandardNodeMaterial({ flatShading: true, roughness: 0.38, metalness: 0, side: DoubleSide });
+  const c: N = wild ? mix(attribute('calm', 'vec3'), attribute('color', 'vec3'), wild) : attribute('color', 'vec3');
+  m.colorNode = c;
+  m.emissiveNode = c.mul(attribute('tone', 'float') as N).mul(shine);
   return m;
 };
-const foam = (color = '#eafcf8') => {
+const WHITE = '#9fc2be';    // foam: the light on stage does the rest
+const foam = (color = WHITE) => {
   const m = new MeshStandardNodeMaterial({ color: new Color(color), flatShading: true, roughness: 0.6 });
-  m.emissive = new Color(color).multiplyScalar(0.28);
+  m.emissive = new Color(color).multiplyScalar(0.10);
   return m;
 };
 
@@ -35,7 +38,7 @@ const CRASH: P2[] = [[-3.4, -0.02], [-2.4, 0.95], [-1.1, 2.15], [0.55, 2.95], [2
 const FLOOD: P2[] = [[-3.6, -0.02], [-2.4, 0.16], [-1.0, 0.26], [0.4, 0.34], [2.0, 0.42], [3.4, 0.44], [4.1, 0.36], [4.5, 0.26], [4.8, 0.16], [5.05, 0.08], [5.2, -0.02]];
 const SHEET: P2[] = FLOOD.map(([z, y]) => [z * 1.12, y * 0.25 - 0.06]);
 /** seconds after the start, shape, how the way there is run */
-const SHAPES: [number, P2[]][] = [[0, FLAT], [0.28, FLAT], [0.92, SWELL], [1.52, WALL], [1.66, WALL], [1.88, PLUNGE], [1.99, CRASH], [2.36, FLOOD], [3.3, SHEET]];
+const SHAPES: [number, P2[]][] = [[0, FLAT], [0.28, FLAT], [0.92, SWELL], [1.52, WALL], [1.66, WALL], [1.88, PLUNGE], [1.99, CRASH], [2.26, FLOOD], [3.3, SHEET]];
 export const BREAKS = 1.99;
 
 /** The sea draws back, piles up behind the figure, throws its lip over it and breaks in front of it. */
@@ -44,45 +47,49 @@ export class Wave implements Shot {
   readonly life = 3.3;
   startedAt = -1e3;
   private body: Mesh;
-  private cols = 17;
+  private cols = 25;
+  private rows = FLAT.length * 2 - 1;    // every span of the section is halved, so the crest is round
   private index: number[] = [];
   private grid: Vector3[] = [];
   private spray: InstancedMesh;
   private drops: { born: number; from: Vector3; v: Vector3; size: number; spin: number }[] = [];
   private ship = new Group();
+  private wild = uniform(0);
 
   constructor(color: string, accent: string, private width = 6.4, private height = 1) {
-    const rows = FLAT.length, cols = this.cols;
-    const deep = new Color(color).multiplyScalar(0.10).lerp(new Color('#0b3848'), 0.6);
-    const mid = new Color(color).multiplyScalar(0.34), light = new Color(color), white = new Color('#f2fffb');
-    // one colour per band of the section, from the back over the lip into the barrel
-    const band = [deep, mid.clone().lerp(deep, 0.5), mid, light.clone().lerp(white, 0.25), white, white, light, mid.clone().lerp(light, 0.45), mid, deep.clone().lerp(mid, 0.6)];
-    const shine = [0.10, 0.12, 0.22, 0.40, 0.42, 0.36, 0.62, 0.52, 0.36, 0.22];
-    const color_: number[] = [], tone: number[] = [];
-    const c = new Color();
+    const { rows, cols } = this;
+    const white = new Color(WHITE), light = new Color(color).multiplyScalar(0.40);
+    const deep = new Color('#072733'), mid = new Color('#0e5262'), high = new Color('#1c7f84');
+    // one colour per span of the section, from the back over the lip into the barrel
+    const band = [deep, deep.clone().lerp(mid, 0.6), mid, high, high, light, light, high, mid, deep.clone().lerp(mid, 0.5)];
+    const shine = [0.05, 0.05, 0.1, 0.15, 0.15, 0.5, 0.9, 0.7, 0.5, 0.3];
+    const color_: number[] = [], calm: number[] = [], tone: number[] = [];
+    const c = new Color(), quiet = new Color();
     for (let j = 0; j < rows - 1; j++) for (let i = 0; i < cols - 1; i++) {
       const a = j * cols + i, b = a + 1, d = a + cols, e = d + 1;
       const pair = (i + j) % 2 ? [[a, b, e], [a, e, d]] : [[a, b, d], [b, e, d]];
       pair.forEach((t, q) => {
         this.index.push(...t);
-        const r = noise(i * 13.7 + j * 71.3 + q * 5.1);
-        // torn foam runs down from the crest, and along the foot
-        const torn = (j === 2 || j === 6) && r > 0.62 ? 0.75 : (j === 1 || j === 7) && r > 0.86 ? 0.55 : j === 9 && r > 0.35 ? 0.8 : 0;
-        c.copy(band[j]).lerp(white, torn).multiplyScalar(0.80 + 0.34 * noise(r * 77));
-        for (let n = 0; n < 3; n++) { color_.push(c.r, c.g, c.b); tone.push(shine[j]); }
+        const r = noise(i * 13.7 + j * 71.3 + q * 5.1), J = j >> 1;
+        // foam: a line along the lip, torn stripes that run down from it, a hem at the foot
+        const torn = j === 9 || j === 10 ? 1 : j === 8 ? (r > 0.60 ? 0.85 : 0.05) : (J === 3 && r > 0.84) || (J === 2 && r > 0.88) ? 0.7 : J === 6 && r > 0.80 ? 0.5 : j === 19 ? (r > 0.25 ? 0.85 : 0.2) : J === 9 && r > 0.75 ? 0.5 : 0;
+        c.copy(band[J]).multiplyScalar(0.62 + 0.85 * noise(r * 77)).lerp(white, torn);
+        quiet.copy(deep).lerp(mid, 0.2 + 0.9 * noise(r * 31)).lerp(white, (j === 19 || j === 0) && r > 0.3 ? 0.7 : r > 0.95 ? 0.35 : 0);
+        for (let n = 0; n < 3; n++) { color_.push(c.r, c.g, c.b); calm.push(quiet.r, quiet.g, quiet.b); tone.push(shine[J] * (1 - torn)); }
       });
     }
     const g = new BufferGeometry();
     g.setAttribute('position', new BufferAttribute(new Float32Array(this.index.length * 3), 3));
     g.setAttribute('normal', new BufferAttribute(new Float32Array(this.index.length * 3).fill(0.577), 3));
     g.setAttribute('color', new BufferAttribute(new Float32Array(color_), 3));
+    g.setAttribute('calm', new BufferAttribute(new Float32Array(calm), 3));
     g.setAttribute('tone', new BufferAttribute(new Float32Array(tone), 1));
-    this.body = new Mesh(g, water(0.9));
+    this.body = new Mesh(g, water(0.35, this.wild));
     this.body.frustumCulled = false;
     this.grid = Array.from({ length: rows * cols }, () => new Vector3());
     this.spray = new InstancedMesh(new OctahedronGeometry(1, 0), foam(), 150);
     this.spray.frustumCulled = false;
-    this.buildShip(light, new Color(accent));
+    this.buildShip(new Color(color), new Color(accent));
     this.object.add(this.body, this.spray, this.ship);
     this.object.visible = false;
   }
@@ -92,10 +99,10 @@ export class Wave implements Shot {
     const at = (s: number, h: number, side: number) => {
       // s: 0 = stem, 1 = where the hull vanishes in the water; h: 0 = keel, 1 = rail
       const w = [0, 0.46, 0.76, 0.92, 0.98][Math.round(s * 4)] * (0.16 + 0.84 * h ** 0.75);
-      return new Vector3(side * w, -1.05 + 1.65 * h + 0.55 * h * (1 - s) ** 2, 1.15 * h ** 0.8 + 0.25 - s * 2.5);
+      return new Vector3(side * w, -0.62 + 1.12 * h + 0.50 * h * (1 - s) ** 2, 1.15 * h ** 0.8 + 0.25 - s * 2.5);
     };
     const pos: number[] = [], col: number[] = [], tone: number[] = [];
-    const tint = [new Color('#0d4150'), new Color('#15606f'), light.clone().multiplyScalar(0.40), accent.clone().multiplyScalar(0.85), new Color('#17707c')];
+    const tint = [new Color('#0d4150'), new Color('#15606f'), light.clone().multiplyScalar(0.26), accent.clone().multiplyScalar(0.55), new Color('#17707c')];
     const put = (tri: Vector3[], c: Color, k: number) => { for (const p of tri) { pos.push(p.x, p.y, p.z); col.push(c.r, c.g, c.b); tone.push(k); } };
     const levels = [0, 0.28, 0.52, 0.70, 0.80, 1];
     for (const side of [1, -1]) for (let j = 0; j < 5; j++) for (let i = 0; i < 4; i++) {
@@ -111,24 +118,24 @@ export class Wave implements Shot {
       const A = ring(a, r0), B = ring(b, r1);
       for (let n = 0; n < 4; n++) { put([A[n], A[(n + 1) % 4], B[(n + 1) % 4]], c, k); put([A[n], B[(n + 1) % 4], B[n]], c, k); }
     };
-    const pale = light.clone().lerp(new Color('#ffffff'), 0.45);
-    for (const side of [1, -1]) for (let i = 0; i < 4; i++) beam(at(i / 4, 1, side), at((i + 1) / 4, 1, side), 0.055, 0.055, pale, 0.8);
-    for (let j = 0; j < 5; j++) beam(at(0, levels[j], 1), at(0, levels[j + 1], 1), 0.06, 0.07, pale, 0.8);
+    const pale = light.clone().multiplyScalar(0.42).lerp(new Color('#ffffff'), 0.08);
+    for (const side of [1, -1]) for (let i = 0; i < 4; i++) beam(at(i / 4, 1, side), at((i + 1) / 4, 1, side), 0.032, 0.032, pale, 0.3);
+    for (let j = 0; j < 5; j++) beam(at(0, levels[j], 1), at(0, levels[j + 1], 1), 0.04, 0.045, pale, 0.3);
     const head = at(0, 1, 1);
-    beam(head.clone().add(new Vector3(0, -0.15, -0.3)), head.clone().add(new Vector3(0, 0.62, 1.35)), 0.085, 0.02, pale, 0.7);
+    beam(head.clone().add(new Vector3(0, -0.15, -0.3)), head.clone().add(new Vector3(0, 0.62, 1.35)), 0.06, 0.015, pale, 0.3);
     const g = new BufferGeometry();
     g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
     g.setAttribute('normal', new BufferAttribute(new Float32Array(pos.length).fill(0.577), 3));
     g.setAttribute('color', new BufferAttribute(new Float32Array(col), 3));
     g.setAttribute('tone', new BufferAttribute(new Float32Array(tone), 1));
-    const hull = new Mesh(g, water(1.0));
+    const hull = new Mesh(g, water(0.45));
     // lanterns behind the gun ports, one at the stem
-    const lamp = glow(vec3(accent.r, accent.g, accent.b).mul(2.6), float(0.95));
-    const lamps = new InstancedMesh(new BoxGeometry(0.05, 0.15, 0.17), lamp, 6);
+    const lamp = glow(vec3(accent.r, accent.g, accent.b).mul(1.7), float(0.9));
+    const lamps = new InstancedMesh(new BoxGeometry(0.05, 0.12, 0.15), lamp, 6);
     const m = new Matrix4(), q = new Quaternion();
     let n = 0;
     for (const side of [1, -1]) for (const s of [0.25, 0.5, 0.75]) {
-      const p = at(s, 0.61, side).lerp(at(s, 0.62, side), 0.5);
+      const p = at(s, 0.90, side);
       lamps.setMatrixAt(n++, m.compose(p.add(new Vector3(side * 0.03, 0, 0)), q.setFromEuler(new Euler(0, side * 0.25, 0)), new Vector3(1, 1, 1)));
     }
     for (const o of [hull, lamps]) { o.frustumCulled = false; this.ship.add(o); }
@@ -143,15 +150,24 @@ export class Wave implements Shot {
     const [t0, A] = SHAPES[k], [t1, B] = SHAPES[k + 1];
     let w = Math.min(Math.max((late - t0) / (t1 - t0), 0), 1);
     w = k === 6 ? w * w * 0.5 + w * 0.5 : k === 5 ? w * w * (1.8 - 0.8 * w) : k === 7 ? 1 - (1 - w) ** 2.4 : w * w * (3 - 2 * w);
-    let z = lerp(A[j][0], B[j][0], w), y = lerp(A[j][1], B[j][1], w);
+    const at = (S: P2[], c: 0 | 1) => {
+      const n = j >> 1;
+      if (!(j % 2)) return S[n][c];
+      const p = S[Math.max(n - 1, 0)][c], a_ = S[n][c], b_ = S[n + 1][c], q = S[Math.min(n + 2, S.length - 1)][c];
+      return n === 4 || n === 5 ? (a_ + b_) / 2 : (9 * (a_ + b_) - p - q) / 16;
+    };
+    let z = lerp(at(A, 0), at(B, 0), w), y = lerp(at(A, 1), at(B, 1), w);
     const tall = Math.cos((a * Math.PI) / 2) ** 0.75;
     const lift = Math.min(y / 0.5, 1); // flat water stays flat
     // claws of foam along the lip
-    if (j === 5 && i % 2) { z += 0.34 * Math.min(y / 1.6, 1); y -= 0.26 * Math.min(y / 2.4, 1); }
+    if (j === 10 && i % 2) { z += 0.34 * Math.min(y / 1.6, 1); y -= 0.26 * Math.min(y / 2.4, 1); }
     y *= tall * this.height * (1 + 0.10 * (noise(i * 5.9) - 0.5) * lift);
     z += -0.75 * a * a * lift + jag * 0.22;
+    // where she stands the breaker parts
+    const mx = Math.abs(x) * this.width * 0.5;
+    if (t > 1.8 && mx < 1.25) y *= 1 - 0.88 * ease((t - 1.84) / 0.14) * ease((1.25 - mx) / 0.55);
     const swell = Math.sin(t * 5.2 + i * 1.3 + j * 0.9) * 0.035;
-    out.set(x * this.width * 0.5 + jag * 0.20 * (1 - a), y + (j > 0 && j < FLAT.length - 1 ? swell + jag * 0.10 * lift : 0), z);
+    out.set(x * this.width * 0.5 + jag * 0.20 * (1 - a), y + (j > 0 && j < this.rows - 1 ? swell + jag * 0.10 * lift : 0), z);
     if (t < 0.28) out.y -= 0.16 * (1 - ease(t / 0.28));
     return out;
   }
@@ -165,10 +181,10 @@ export class Wave implements Shot {
       const a = noise(n * 1.7), b = noise(n * 2.9 + 1), c = noise(n * 4.3 + 2), i = Math.round(lerp(1, this.cols - 2, noise(n * 6.1)));
       if (n < 46) { // torn off the lip while it falls
         const born = lerp(1.45, 1.93, a);
-        this.point(i, 5, born, p);
+        this.point(i, 10, born, p);
         return { born, from: p.clone(), v: new Vector3((b - 0.5) * 1.2, 0.8 + 1.8 * c, 1.8 + 2.4 * a), size: 0.035 + 0.07 * c * c, spin: 5 + 9 * b };
       }
-      this.point(i, 5, BREAKS, p);
+      this.point(i, 10, BREAKS, p);
       const up = 2.2 + 5.4 * a * (1 - Math.abs(p.x) / this.width); // the blow throws it up again
       return { born: BREAKS + 0.07 * b, from: p.clone().setY(0.1), v: new Vector3((b - 0.5) * 3.2 + p.x * 0.35, up, (c - 0.42) * 4.4), size: 0.04 + 0.13 * c ** 2.4, spin: 4 + 10 * b };
     });
@@ -177,7 +193,7 @@ export class Wave implements Shot {
 
   update() {
     const t = u.now.value - this.startedAt;
-    const rows = FLAT.length, pos = this.body.geometry.getAttribute('position') as BufferAttribute;
+    const rows = this.rows, pos = this.body.geometry.getAttribute('position') as BufferAttribute;
     for (let j = 0; j < rows; j++) for (let i = 0; i < this.cols; i++) this.point(i, j, t, this.grid[j * this.cols + i]);
     this.index.forEach((n, k) => { const p = this.grid[n]; pos.setXYZ(k, p.x, p.y, p.z); });
     pos.needsUpdate = true;
@@ -191,14 +207,15 @@ export class Wave implements Shot {
     });
     this.spray.instanceMatrix.needsUpdate = true;
     // the ship breaks out of the crest, rides the lip and goes down with it
-    const way: [number, number, number, number][] = [[1.10, 1.3, -2.5, 34], [1.50, 3.25, -1.75, 26], [1.68, 3.85, -1.0, 12], [1.88, 3.65, 0.9, -10], [1.99, 1.7, 2.6, -46], [2.10, 0.1, 3.3, -62], [2.3, -1.6, 3.6, -70]];
+    const way: [number, number, number, number][] = [[1.10, 0.9, -2.6, 38], [1.52, 2.60, -1.75, 24], [1.68, 2.95, -1.35, 14], [1.88, 3.05, 0.35, -8], [1.99, 1.75, 1.9, -40], [2.10, 0.35, 2.6, -58], [2.3, -1.4, 3.0, -68]];
     let k = 0;
     while (k < way.length - 2 && t > way[k + 1][0]) k++;
     const [a, b] = [way[k], way[k + 1]], w = ease((t - a[0]) / (b[0] - a[0])) * 0.45 + 0.55 * Math.min(Math.max((t - a[0]) / (b[0] - a[0]), 0), 1);
+    this.wild.value = ease((t - 0.7) / 0.7) * (1 - 0.65 * ease((t - 2.1) / 0.6));
     this.ship.visible = t > 1.10 && t < 2.3;
     this.ship.position.set(0, lerp(a[1], b[1], w) * this.height, lerp(a[2], b[2], w));
     this.ship.rotation.set((-lerp(a[3], b[3], w) * Math.PI) / 180, 0, 0.05 * Math.sin(t * 7));
-    this.ship.scale.setScalar(1.12 * ease((t - 1.10) / 0.35));
+    this.ship.scale.setScalar(1.0 * ease((t - 1.10) / 0.35));
   }
 }
 
@@ -230,8 +247,8 @@ export class Bubble implements Shot {
     const under: N = step(o.y, this.level);
     const line: N = smoothstep(0.11, 0, o.y.sub(this.level).abs());
     const run: N = smoothstep(0.93, 1, (u.now as N).mul(0.55).add(k).add(o.y.mul(0.35)).fract()); // light runs over the skin
-    const hue: N = mix(c, c2, step(0.74, k));
-    const light: N = rim.mul(0.50).add(pow(k, 4).mul(0.07)).add(under.mul(k.mul(0.035).add(0.035))).add(line.mul(0.12)).add(run.mul(0.16));
+    const hue: N = mix(c, c2, step(0.84, k).mul(0.5));
+    const light: N = rim.mul(0.36).add(pow(k, 4).mul(0.035)).add(under.mul(k.mul(0.022).add(0.014))).add(line.mul(0.05)).add(run.mul(0.12));
     const m = glow(mix(hue, vec3(1), rim.mul(0.25)).mul(1.5), light.mul(float(1).sub(this.tear)));
     m.positionNode = o.mul(this.tear.mul(0.55).add(1)).add((positionLocal as N).sub(o).mul(float(1).sub(this.tear.mul(0.8))));
     const shell = new Mesh(g, m);
@@ -245,7 +262,7 @@ export class Bubble implements Shot {
     }
     const top = facets(disc, dt);
     top.computeVertexNormals();
-    this.surface = new Mesh(top, glow((c as N).mul(1.5), pow(k, 1.5).mul(0.20).add(0.05).mul(float(1).sub(this.tear))));
+    this.surface = new Mesh(top, glow((c as N).mul(1.5), pow(k, 1.5).mul(0.08).add(0.02).mul(float(1).sub(this.tear))));
     this.surface.renderOrder = 1;
     this.air = new InstancedMesh(new IcosahedronGeometry(1, 1), glow(mix(c, vec3(1), rim.mul(0.6)).mul(1.6), rim.mul(0.85).add(0.10).mul(float(1).sub(this.tear))), count);
     for (const o_ of [shell, this.surface, this.air]) { o_.frustumCulled = false; this.object.add(o_); }
@@ -265,7 +282,7 @@ export class Bubble implements Shot {
     this.tear.value = ease((0.28 - left) / 0.28);
     this.object.position.lerpVectors(this.from, new Vector3(this.from.x * 0.2, this.radius * 0.80, 0), g);
     this.object.scale.set(r * (1 + wob), r * (1 - wob), r * (1 + wob));
-    const level = lerp(-0.84, 0.46, ease((t - 0.2) / Math.max(this.life * 0.55, 0.1))) + 0.02 * Math.sin(t * 4);
+    const level = lerp(-0.84, 0.76, ease((t - 0.2) / Math.max(this.life * 0.55, 0.1))) + 0.02 * Math.sin(t * 4);
     this.level.value = level;
     const w = Math.sqrt(Math.max(1 - level * level, 0)) * 0.985;
     this.surface.position.y = level;
@@ -283,33 +300,38 @@ export class Bubble implements Shot {
   }
 }
 
-/** A crown of water with drops that fly off it. */
+/** A crown of water: one wall of facets that flares, frays into tongues and falls, drops torn off its rim. */
 export class Splash implements Shot {
   readonly object = new Group();
   startedAt = -1e3;
-  private jets: InstancedMesh;
+  private wall: Mesh;
   private drops: InstancedMesh;
-  constructor(color: string, private radius = 0.6, private height = 0.8, readonly life = 0.9, count = 11) {
-    const c = new Color(color), white = new Color('#f2fffb');
-    // three-sided thorn, its foot in the origin, a white tip
-    const pos: number[] = [], col: number[] = [], tone: number[] = [];
-    const foot = [0, 1, 2].map((n) => [Math.cos((n / 3) * TAU) * 0.5, 0, Math.sin((n / 3) * TAU) * 0.5]);
-    const waist = foot.map(([x, , z]) => [x * 0.62, 0.55, z * 0.62]), tip = [0, 1, 0];
-    const put = (t: number[][], k: Color, l: number) => t.forEach((p) => { pos.push(...p); col.push(k.r, k.g, k.b); tone.push(l); });
-    for (let n = 0; n < 3; n++) {
-      const j = (n + 1) % 3, a = c.clone().multiplyScalar(0.42 + 0.16 * n);
-      put([foot[n], waist[n], waist[j]], a, 0.35);
-      put([foot[n], waist[j], foot[j]], a, 0.3);
-      put([waist[n], tip, waist[j]], c.clone().lerp(white, 0.45 + 0.2 * n), 0.4);
+  private index: number[] = [];
+  private grid: Vector3[] = [];
+  private seed: number;
+  constructor(color: string, private radius = 0.6, private height = 0.8, readonly life = 0.9, private count = 11) {
+    this.seed = count * 7.3 + radius * 31;
+    const around = count * 3, white = new Color(WHITE), light = new Color(color).multiplyScalar(0.42);
+    const deep = new Color('#0b4654'), mid = new Color('#17727a');
+    const col: number[] = [], tone: number[] = [], c = new Color();
+    for (let j = 0; j < 3; j++) for (let i = 0; i < around; i++) {
+      const a = j * around + i, b = j * around + ((i + 1) % around), d = a + around, e = b + around;
+      for (const t of i % 3 ? [[a, b, e], [a, e, d]] : [[a, b, d], [b, e, d]]) {
+        this.index.push(...t);
+        const r = noise(this.index.length * 1.31 + this.seed);
+        c.copy([deep, mid, light][j]).multiplyScalar(0.70 + 0.7 * r).lerp(white, j === 2 ? 0.55 + 0.4 * r : r > 0.8 ? 0.5 : 0);
+        for (let n = 0; n < 3; n++) { col.push(c.r, c.g, c.b); tone.push(0.2 + 0.2 * j); }
+      }
     }
+    this.grid = Array.from({ length: around * 4 }, () => new Vector3());
     const g = new BufferGeometry();
-    g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
-    g.setAttribute('normal', new BufferAttribute(new Float32Array(pos.length).fill(0.577), 3));
+    g.setAttribute('position', new BufferAttribute(new Float32Array(this.index.length * 3), 3));
+    g.setAttribute('normal', new BufferAttribute(new Float32Array(this.index.length * 3).fill(0.577), 3));
     g.setAttribute('color', new BufferAttribute(new Float32Array(col), 3));
     g.setAttribute('tone', new BufferAttribute(new Float32Array(tone), 1));
-    this.jets = new InstancedMesh(g, water(0.9), count);
-    this.drops = new InstancedMesh(new TetrahedronGeometry(1, 0), foam(), count * 3);
-    for (const o of [this.jets, this.drops]) { o.frustumCulled = false; this.object.add(o); }
+    this.wall = new Mesh(g, water(0.3));
+    this.drops = new InstancedMesh(new OctahedronGeometry(1, 0), foam(), count * 3);
+    for (const o of [this.wall, this.drops]) { o.frustumCulled = false; this.object.add(o); }
     this.object.visible = false;
   }
   fire(at: Vector3) {
@@ -319,27 +341,29 @@ export class Splash implements Shot {
     this.update();
   }
   update() {
-    const t = u.now.value - this.startedAt, k = t / this.life;
-    const m = new Matrix4(), p = new Vector3(), q = new Quaternion(), s = new Vector3(), e = new Euler();
-    const n = this.jets.count;
-    for (let i = 0; i < n; i++) {
-      const r = noise(i * 3.7 + n), a = ((i + 0.6 * r) / n) * TAU, late = 0.10 * r;
-      const w = Math.min(Math.max((k - late) / 0.62, 0), 1), h = Math.sin(Math.PI * w ** 0.62) * this.height * (0.5 + 0.7 * r);
-      const out = this.radius * (0.34 + 0.55 * w);
-      p.set(Math.cos(a) * out, 0, Math.sin(a) * out);
-      q.setFromEuler(e.set(0, -a, 0)).multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), -(0.35 + 0.35 * w)));
-      s.set(this.radius * 0.46 * (1 - 0.5 * w), Math.max(h, 1e-4), this.radius * 0.40 * (1 - 0.4 * w));
-      if (h < 0.01) s.setScalar(1e-4);
-      this.jets.setMatrixAt(i, m.compose(p, q, s));
+    const t = u.now.value - this.startedAt, k = t / this.life, around = this.count * 3;
+    // up fast, down slower; the ring runs outwards all the while
+    const w = Math.min(Math.max(k / 0.8, 0), 1), rise = Math.sin(Math.PI * w ** 0.6), out = this.radius * (0.42 + 0.62 * (1 - (1 - w) ** 2));
+    this.wall.visible = w < 1;
+    for (let i = 0; i < around; i++) {
+      // three columns a tongue: the gap, then two that make its blunt end
+      const n = Math.floor(i / 3), gap = i % 3 === 0, own = noise(i * 3.7 + this.seed), big = noise(n * 5.7 + this.seed);
+      const a = ((i + (gap ? 0.3 * own : i % 3 === 1 ? 0.12 : -0.12)) / around) * TAU, cs = Math.cos(a), sn = Math.sin(a);
+      const tongue = 0.45 + 0.55 * big, h = this.height * 0.62 * rise * (gap ? 0.45 : tongue + 0.10 * own), lean = gap ? 0.16 : 0.34 + 0.34 * big;
+      const rows: P2[] = [[out * 0.92, -0.02], [out * (0.96 + 0.05 * own), h * 0.38], [out * (1.02 + lean * 0.45), h * 0.76], [out * (1.04 + lean * (1 + 0.6 * w)), h * (1 - 0.45 * w * w)]];
+      rows.forEach(([r, y], j) => this.grid[j * around + i].set(cs * r, y, sn * r));
     }
+    const pos = this.wall.geometry.getAttribute('position') as BufferAttribute;
+    this.index.forEach((n, q) => { const p = this.grid[n]; pos.setXYZ(q, p.x, p.y, p.z); });
+    pos.needsUpdate = true;
+    const m = new Matrix4(), p = new Vector3(), q = new Quaternion(), s = new Vector3(), e = new Euler();
     for (let i = 0; i < this.drops.count; i++) {
-      const r = noise(i * 1.9 + n), r2 = noise(i * 4.1), a = i * 2.4, v = Math.sqrt(2 * 9.8 * this.height) * (0.55 + 0.75 * r);
-      const go = this.radius * (0.3 + (1.1 + 1.6 * r2) * t);
-      p.set(Math.cos(a) * go, 0.05 + v * t - 4.9 * t * t, Math.sin(a) * go);
+      const r = noise(i * 1.9 + this.seed), r2 = noise(i * 4.1), a = i * 2.4, v = Math.sqrt(2 * 9.8 * this.height) * (0.55 + 0.75 * r);
+      const go = this.radius * (0.7 + (1.2 + 1.7 * r2) * t);
+      p.set(Math.cos(a) * go, 0.05 + v * 0.86 * t - 4.9 * t * t, Math.sin(a) * go);
       const size = p.y < 0 && this.object.position.y < 0.05 ? 1e-4 : (0.018 + 0.045 * r2 * r2) * (0.6 + this.radius * 0.7) * (1 - ease((k - 0.7) / 0.3));
       this.drops.setMatrixAt(i, m.compose(p, q.setFromEuler(e.set(t * 9 + i, t * 7, 0)), s.setScalar(Math.max(size, 1e-4))));
     }
-    this.jets.instanceMatrix.needsUpdate = true;
     this.drops.instanceMatrix.needsUpdate = true;
   }
 }

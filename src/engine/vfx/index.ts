@@ -9,6 +9,7 @@ import { Crescent, Debris, Dust, Feathers, Trail, beam, shockwave } from './mesh
 import { Bubble, Splash, Wave } from './sea';
 import { Dome, Rift, Toll } from './sound';
 import { burst, embers, implode, motes, sparkle } from './particles';
+import { Straw } from './straw';
 import { Hum, Puff, Smoke, Swarm } from './swarm';
 
 const v = new Vector3();
@@ -107,6 +108,8 @@ export class Vfx {
         return new Debris(e.color, e.count, e.speed, e.size);
       case 'feathers':
         return new Feathers(e.color, e.count, e.speed, e.size, e.life, e.up);
+      case 'straw':
+        return new Straw(e.color, e.count, e.speed, e.size, e.life, e.up);
       case 'crescent':
         return new Crescent(e.color, e.size, e.speed, e.life, e.yaw, e.tilt);
       case 'implode':

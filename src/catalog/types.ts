@@ -24,6 +24,8 @@ export type EventFx =
   | { fx: 'debris'; t: number; at: Anchor; color: string; count?: number; speed?: number; size?: number }
   /** glowing low-poly feathers that burst out and sail down */
   | { fx: 'feathers'; t: number; at: Anchor; color: string; count?: number; speed?: number; size?: number; life?: number; up?: number }
+  /** stalks of straw or grass: thrown out, tumbling down, matt */
+  | { fx: 'straw'; t: number; at: Anchor; color?: string; count?: number; speed?: number; size?: number; life?: number; up?: number }
   /** blade of light flying off; yaw 0 = forwards, tilt 0 = lying flat, 90 = upright */
   | { fx: 'crescent'; t: number; at: Anchor; color: string; size?: number; speed?: number; life?: number; yaw?: number; tilt?: number }
   /** splinters drawn in from all sides */

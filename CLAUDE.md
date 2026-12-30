@@ -102,7 +102,7 @@ src/ui/                Bibliothek, Viewer, Feedback
 tools/                 Befehle von oben
 ```
 
-Neue Materialien: `forge/kit/export.py` (`MATERIALS`) **und** `src/engine/materials.ts` (`recipes`). Neue Effekte: `src/catalog/types.ts` und `src/engine/vfx/` (`arcane.ts` hat Magie: Schwerkraftkugel, Lichtsäule, Kristalle, Bodenrisse, Siegel, Geschosse, Lichtblitz; `sound.ts` hat Klangringe `toll`, den Glockenschild `dome` und den Schmelzriss `rift`; `dawn.ts` hat Lichtstrahlen `rays`, Geisterschwerter `host`, den Lichtwall `ward` und die Lichtspur eines Wurfs `streak`; `swarm.ts` hat den Bienenschwarm `swarm` und Rauch (`smoke` dauernd, `puff` als Stoß), `hunt.ts` den Geisterhirsch `stag` und Dornenranken `thorns`, `sea.ts` die Flutwelle `wave`, Gischt `splash` und die Schutzblase `bubble`).
+Neue Materialien: `forge/kit/export.py` (`MATERIALS`) **und** `src/engine/materials.ts` (`recipes`). Neue Effekte: `src/catalog/types.ts` und `src/engine/vfx/` (`arcane.ts` hat Magie: Schwerkraftkugel, Lichtsäule, Kristalle, Bodenrisse, Siegel, Geschosse, Lichtblitz; `sound.ts` hat Klangringe `toll`, den Glockenschild `dome` und den Schmelzriss `rift`; `dawn.ts` hat Lichtstrahlen `rays`, Geisterschwerter `host`, den Lichtwall `ward` und die Lichtspur eines Wurfs `streak`; `swarm.ts` hat den Bienenschwarm `swarm` und Rauch (`smoke` dauernd, `puff` als Stoß), `hunt.ts` den Geisterhirsch `stag` und Dornenranken `thorns`, `sea.ts` die Flutwelle `wave`, Gischt `splash` und die Schutzblase `bubble`, `straw.ts` fliegendes Stroh und Gras `straw`).
 
 ## Animieren (Lehren aus Kestrel Guard)
 
@@ -140,6 +140,8 @@ Neue Materialien: `forge/kit/export.py` (`MATERIALS`) **und** `src/engine/materi
 - `apart=("Weapon",)` in den Optionen von `build.py` verschattet die Waffe für sich, sonst brennt der Schatten der Ruhepose in den Griff. `ao_floor` begrenzt die Verschattung je Material.
 - `reach` in `asset.json` (Meter je Clip) lässt die Kamera bei ausladenden Angriffen zurückweichen, `plinth` setzt den Radius des Sockels.
 - Oranges Leuchten kippt durch die Tonwertkurve ins Lachsrosa: Glut eher gelb anlegen (`#ffae14`), Effekte in `#ffa61e` bis `#ffb836`. Warme Dauerlichter unter 0,8, sonst wird Eisen braun und Grünspan neongrün.
+- Große Flächen aus Wasser, Erde oder Rauch beleuchten lassen (`MeshStandardNodeMaterial`, kaum `emissive`), nur Kanten und kleine Lampen leuchten. Eine leuchtende Welle wird sonst ein weißer Fleck, in dem Facetten und Figur verschwinden.
+- Helle Teile (Knochen, Schädel, Elfenbein) brauchen Dauerlichter um 0,2 bis 0,3, sonst überstrahlen sie.
 - Lichtblitze (`flash`) sparsam: über etwa 15 in Körpernähe kippt Gold ins Neongelbe.
 - `frameWidth` in `asset.json` setzen, wenn die Ruhepose viel breiter ist als die Figur je steht (offene Flügel), sonst steht sie winzig auf der Bühne.
 - `frameHeight` in `asset.json` setzen, wenn eine Animation deutlich über die Ruhepose hinausragt (Deckel, Sprung), sonst schneidet die Kamera oben ab.

@@ -148,7 +148,7 @@
     {
       "type": "smoke",
       "at": "SmokerGlow",
-      "color": "#857f75",
+      "color": "#9b9386",
       "rate": 6,
       "trail": 30,
       "size": 0.046,
@@ -229,9 +229,9 @@
           1.0,
           1.5
         ],
-        "color": "#8f897f",
+        "color": "#9b9386",
         "count": 36,
-        "size": 0.12,
+        "size": 0.10,
         "spread": 0.5,
         "life": 1.5
       },
@@ -289,7 +289,7 @@
           1.2,
           3.0
         ],
-        "color": "#8b847a",
+        "color": "#9b9386",
         "count": 60,
         "size": 0.14,
         "spread": 0.55,
@@ -546,9 +546,9 @@
         "t": 1.97,
         "at": "SmokerTip",
         "to": "SmokerTip",
-        "color": "#8b847a",
+        "color": "#9b9386",
         "count": 16,
-        "size": 0.12,
+        "size": 0.10,
         "spread": 0.4,
         "life": 1.5
       },
