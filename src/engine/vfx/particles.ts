@@ -3,7 +3,7 @@
  * is simulated on the CPU and the same code runs on WebGPU and WebGL2.
  */
 import { AdditiveBlending, Color, NormalBlending, Sprite, SpriteNodeMaterial, Vector3 } from 'three/webgpu';
-import { Fn, cos, float, fract, hash, instanceIndex, length, max, mix, pow, saturate, sin, smoothstep, uniform, uv, vec2, vec3 } from '../tsl';
+import { Fn, cos, float, fract, hash, instanceIndex, length, max, mix, pow, saturate, sin, smoothstep, step, uniform, uv, vec2, vec3 } from '../tsl';
 import { u } from '../uniforms';
 
 type N = any;
@@ -40,6 +40,13 @@ function sprites(count: number, build: (origin: N, strength: N) => { position: N
 const dot: N = Fn(() => {
   const d = length(uv().sub(0.5)).mul(2);
   return pow(saturate(float(1).sub(d)), 2.2);
+});
+
+/** Sharp splinter of light: a slim rhombus, one half brighter than the other. */
+const shard: N = Fn(() => {
+  const p = uv().sub(0.5).mul(2);
+  const inside = step(p.x.abs().mul(2.4).add(p.y.abs()), 1);
+  return inside.mul(step(0, p.x).mul(0.4).add(0.6));
 });
 
 /** Four-pointed glint. */
@@ -148,35 +155,9 @@ export function burst(o: { color: string; count?: number; speed?: number; size?:
       position: vec3(w.x, max(w.y, 0.015), w.z),
       scale: vec2(float(1).sub(age).pow(0.7).mul(size).mul(rnd(5).add(0.5))),
       color: mix(c.mul(7), c.mul(1.6), age),
-      opacity: dot().mul(smoothstep(1, 0.6, age)),
+      opacity: shard().mul(smoothstep(1, 0.75, age)),
+      rotation: rnd(9).mul(TAU).add(t.mul(rnd(10).sub(0.5)).mul(9)),
     };
   });
   return oneShot(e, start, life * 1.2);
-}
-
-/** Dust puffs rolling outwards over the ground. */
-export function dust(o: { color?: string; count?: number; size?: number; radius?: number }): OneShot {
-  const { count = 22, size = 0.35, radius = 0.9, color = '#b9ab98' } = o;
-  const c = uniform(new Color(color));
-  const start = uniform(-1e3);
-  const life = 1.5;
-  const e = sprites(
-    count,
-    (origin) => {
-      const age = saturate(u.now.sub(start).div(life).div(rnd(1).mul(0.5).add(0.6)));
-      const out = float(1).sub(pow(float(1).sub(age), 3));
-      const a = rnd(2).mul(TAU);
-      const r = out.mul(radius).mul(rnd(3).mul(0.6).add(0.55));
-      const d = length(uv().sub(0.5)).mul(2);
-      return {
-        position: origin.add(vec3(cos(a).mul(r), out.mul(rnd(4)).mul(size * 0.9).add(size * 0.2), sin(a).mul(r))),
-        scale: vec2(mix(size * 0.35, size * 1.25, out).mul(rnd(5).mul(0.6).add(0.6))),
-        color: c.mul(rnd(6).mul(0.25).add(0.6)),
-        opacity: smoothstep(1, 0.15, d).mul(float(1).sub(age).pow(1.6)).mul(0.34),
-        rotation: rnd(7).mul(TAU).add(age),
-      };
-    },
-    false,
-  );
-  return oneShot(e, start, life);
 }

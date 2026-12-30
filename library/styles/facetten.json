@@ -1,22 +1,24 @@
 {
   "name": "Facetten",
   "status": "probe",
-  "summary": "Klare Flächen, gemalte Kantenlichter, satte Farben. Low-Poly mit vielen kleinen Details statt weicher Rundungen.",
+  "summary": "Reines Low-Poly: klare Flächen, helle Kanten, satte Farben. Viele echte Einzelteile statt Texturen oder weicher Rundungen.",
   "palette": [
-    { "name": "Fuchs", "hex": "#e2702a" },
-    { "name": "Petrol", "hex": "#1f8a8c" },
-    { "name": "Leinen", "hex": "#e9dcc3" },
-    { "name": "Leder", "hex": "#7d4a2d" },
+    { "name": "Stahl", "hex": "#566275" },
+    { "name": "Kante", "hex": "#929eaf" },
+    { "name": "Gold", "hex": "#d3a349" },
+    { "name": "Rot", "hex": "#8f2b30" },
+    { "name": "Leder", "hex": "#4a342b" },
     { "name": "Schiefer", "hex": "#6b7489" },
     { "name": "Moos", "hex": "#6f9a35" },
-    { "name": "Glut", "hex": "#ff8a1f" },
-    { "name": "Gold", "hex": "#f0b23e" }
+    { "name": "Glut", "hex": "#ff8a1f" }
   ],
   "rules": [
     "Jede Fläche ist flach schattiert und variiert leicht in der Helligkeit.",
-    "Kanten sind gefast, die Fase ist heller als die Fläche.",
+    "Kanten sind gefast, die Fase ist heller als die Fläche. Rüstungsteile tragen breite helle Ränder.",
     "Keine Bildtexturen: Farbe sitzt in den Vertices, feine Körnung kommt aus dem Shader.",
+    "Große ruhige Flächen, dazu viele echte Einzelteile: Platten, Nieten, Riemen, Säume.",
+    "Proportionen kommen immer aus dem Bild. Menschen sind heldenhaft und kräftig, nicht niedlich.",
     "Pro Modell eine Leitfarbe, ein Kontrast dazu und eine leuchtende Akzentfarbe.",
-    "Figuren sind 3 bis 4 Köpfe hoch, mit großen Händen, Füßen und Köpfen."
+    "Auch Effekte sind Low-Poly: Staub als Brocken, Funken als Splitter, Druckwellen und Klingen aus Licht mit Ecken."
   ]
 }

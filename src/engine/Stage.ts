@@ -74,7 +74,8 @@ export class Stage {
   private pmrem: PMREMGenerator;
   private envTarget: RenderTarget | null = null;
   private last = 0;
-  private revealAt = -1;
+  /** seconds since the model began to appear, -1 when done; runs on while paused or in slow motion */
+  private revealAge = -1;
   private frames = 0;
   private frameTime = 0;
   private fps = 60;
@@ -240,7 +241,7 @@ export class Stage {
     model.vfx.group.visible = this.effects;
     model.onClip = () => this.emit();
     const foot = asset.rig === 'humanoid' ? Math.max(model.width * 0.42, model.depth * 0.5, model.height * 0.36) : Math.hypot(model.width, model.depth) * 0.56;
-    this.plinth.scale.set(foot, 1, foot);
+    this.plinth.scale.set(asset.plinth ?? foot, 1, asset.plinth ?? foot);
     this.setLight(asset.light);
     this.applyLook();
     this.frame();
@@ -256,7 +257,7 @@ export class Stage {
     model.vfx.group.traverse((c) => (c.visible = (c as N).__v));
     model.vfx.group.visible = this.effects;
     if (token !== this.loadToken) return;
-    this.revealAt = reveal ? u.now.value : -1;
+    this.revealAge = reveal ? 0 : -1;
     this.emit();
   }
 
@@ -319,6 +320,28 @@ export class Stage {
     const freeW = Math.max(W - this.inset.right, 100) / W, freeH = Math.max(H - this.inset.bottom - this.inset.top, 100) / H;
     const t = Math.tan(MathUtils.degToRad(this.camera.fov / 2));
     return Math.max(h / freeH / (2 * t), w / freeW / (2 * t * this.camera.aspect)) / zoom + (m?.depth ?? 1) * 0.35;
+  }
+
+  /** Clips that leave the frame (leaps) widen the lens while they play, unless the user looks at a detail. */
+  private widen(dt: number) {
+    const m = this.model;
+    const top = m?.asset.reach?.[m.clip];
+    let zoom = 1;
+    const d = this.camera.position.distanceTo(this.controls.target);
+    if (top && d > this.fitDistance() * 0.8) {
+      const { clientHeight: H } = this.canvas;
+      const half = Math.tan(MathUtils.degToRad(this.camera.fov / 2)) * d * (Math.max(H - this.inset.top - this.inset.bottom, 100) / H);
+      zoom = Math.min(1, half / ((top - this.controls.target.y) * 1.06));
+    }
+    const k = 1 - Math.exp(-dt * 7);
+    const next = MathUtils.lerp(this.camera.zoom, zoom, k);
+    if (Math.abs(next - this.camera.zoom) < 1e-5) return;
+    this.camera.zoom = next;
+    this.camera.updateProjectionMatrix();
+  }
+  /** End all camera easing at once, for still pictures. */
+  settle() {
+    this.widen(10);
   }
 
   /** Move the camera. Without arguments: the default three-quarter view. */
@@ -390,7 +413,7 @@ export class Stage {
   /** Replay the materialise effect. */
   materialise() {
     u.reveal.value = -0.3;
-    this.revealAt = u.now.value;
+    this.revealAge = 0;
     if (this.model) this.model.paused = false;
   }
 
@@ -412,10 +435,11 @@ export class Stage {
   tick(dt: number) {
     const m = this.model;
     if (!m?.paused) u.now.value += dt * (m?.speed ?? 1);
-    if (this.revealAt >= 0) {
-      const k = (u.now.value - this.revealAt) / 1.15;
+    if (this.revealAge >= 0) {
+      this.revealAge += dt;
+      const k = this.revealAge / 1.15;
       u.reveal.value = k >= 1 ? 10 : -0.3 + 1.6 * (1 - Math.pow(1 - k, 1.6));
-      if (k >= 1) this.revealAt = -1;
+      if (k >= 1) this.revealAge = -1;
     }
     m?.update(dt);
     if (this.light.flicker) {
@@ -424,6 +448,7 @@ export class Stage {
     }
     this.camera.position.sub(this.shakeOffset);
     this.flyCamera(dt);
+    this.widen(dt);
     this.controls.autoRotate = this.turntable && !this.flight;
     this.controls.update(dt);
     const shake = this.effects && m && !m.paused ? m.vfx.shake : 0;

@@ -38,6 +38,15 @@ class Rig:
             parent = n
         return names
 
+    def scaled(self, k: float) -> "Rig":
+        """Everything measured in another unit: multiply all positions."""
+        for d in (self.head, self.tail):
+            for b in d:
+                d[b] = d[b] * k
+        if self.heel_y is not None:
+            self.heel_y *= k
+        return self
+
     # -- weights ------------------------------------------------------
     def along(self, bones: Sequence[str], soft=0.05) -> Callable:
         """Weights for a limb: blend across each joint over +-soft metres."""

@@ -70,7 +70,7 @@
   left: 50%; translate: -50% 0;
 }
 .viewer.open .dock { left: calc((100% - 298px) / 2); width: min(760px, calc(100% - 340px)); }
-.clips { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+.clips { position: relative; display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
 .clips button { padding: 7px 13px; border-radius: 9px; font: 550 15px/1.3 var(--display); white-space: nowrap; background: rgb(228 237 234 / 0.09); transition: background 0.15s; }
 .clips button:hover { background: rgb(228 237 234 / 0.18); }
 .clips button[aria-pressed='true'] { background: var(--brass); color: var(--ink); }

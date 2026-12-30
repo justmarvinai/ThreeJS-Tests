@@ -23,12 +23,15 @@ const api = {
   async run(clip: string, t: number, fps = 30) {
     stage.play(clip);
     stage.model!.play(clip, 0);
+    stage.model!.seek(0); // drops whatever the previous shot left fading out
+    stage.model!.paused = false;
     const n = Math.max(Math.round(t * fps), 1);
     for (let i = 0; i < n; i++) {
       u.now.value += t / n;
       stage.model!.update(t / n);
     }
     stage.model!.paused = true;
+    stage.settle();
     await api.draw();
   },
   async draw(frames = 2) {

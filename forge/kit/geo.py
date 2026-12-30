@@ -209,19 +209,21 @@ class Mesh:
         bm.free()
         return self
 
-    def bevel(self, width=0.01, segments=1, angle=25.0, edge_light=0.0, profile=0.5) -> "Mesh":
+    def bevel(self, width=0.01, segments=1, angle=25.0, edge_light=0.0, profile=0.5, edge_to="#fff6e0", convex=False, max_angle=181.0, recalc=True) -> "Mesh":
         """Bevel every edge sharper than `angle`. `edge_light` > 0 paints the new
-        faces lighter: the painted highlight that makes low-poly edges read."""
+        faces lighter (towards `edge_to`): the painted highlight that makes low-poly
+        edges read. `convex` leaves inner corners alone, `max_angle` leaves out the sharper
+        edges. Open sheets need recalc=False, or their faces may turn around."""
         bm, ci = self.to_bm()
         keys = self._keys
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
-        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        if recalc:
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         edges = [
             e
             for e in bm.edges
-            if len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(angle)
+            if len(e.link_faces) == 2 and math.radians(angle) < e.calc_face_angle(0) <= math.radians(max_angle) and (not convex or e.is_convex)
         ]
-        old = set(bm.faces)
         r = bmesh.ops.bevel(
             bm, geom=edges, offset=width, offset_type="OFFSET", segments=segments,
             profile=profile, affect="EDGES", clamp_overlap=True, material=-1,
@@ -235,7 +237,7 @@ class Mesh:
                 if k not in mapped:
                     c, *rest = keys[k]
                     mapped[k] = len(keys)
-                    keys.append((light(c, edge_light), *rest))
+                    keys.append((mix(c, edge_to, edge_light), *rest))
                 f[ci] = mapped[k]
         return self.from_bm(bm, ci, keys)
 
@@ -267,6 +269,58 @@ class Mesh:
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=t)
         return self.from_bm(bm, ci, keys).outward()
+
+    def facing(self, away) -> "Mesh":
+        """Turn every face of an open sheet away from the point `away`."""
+        o = V(away)
+        flip = {i for i, c, n in self.centers() if n.dot(c - o) < 0}
+        self.f = [tuple(reversed(f)) if i in flip else f for i, f in enumerate(self.f)]
+        return self
+
+    def weld(self, dist=1e-4) -> "Mesh":
+        """Merge vertices at the same place (needed before `shell` on joined halves)."""
+        seen, remap, keep = {}, [], []
+        for i, v in enumerate(self.v):
+            k = tuple(round(c / dist) for c in v)
+            if k not in seen:
+                seen[k] = len(keep)
+                keep.append(i)
+            remap.append(seen[k])
+        faces = [(tuple(dict.fromkeys(remap[i] for i in f)), *a) for f, *a in zip(self.f, self.col, self.mat, self.smooth, self.jit)]
+        faces = [f for f in faces if len(f[0]) > 2]
+        self.v = [self.v[i] for i in keep]
+        self.w = [self.w[i] if i < len(self.w) else {} for i in keep]
+        self.f, self.col, self.mat, self.smooth, self.jit = (list(x) for x in zip(*faces))
+        return self
+
+    def shell(self, t: float, edge=None, inner=None) -> "Mesh":
+        """Give an open sheet thickness `t` inwards. `edge` and `inner` colour the rim walls
+        and the back; None keeps the colour of the neighbouring face."""
+        n = len(self.v)
+        nrm = [V((0, 0, 0)) for _ in self.v]
+        fn = {}
+        for i, _, k in self.centers():
+            fn[i] = k
+            f = self.f[i]
+            for j, a in enumerate(f):  # weight by corner angle
+                p, q, r = self.v[f[j - 1]], self.v[a], self.v[f[(j + 1) % len(f)]]
+                nrm[a] += k * (p - q).angle(r - q, 0)
+        push = [0.0] * n
+        for i, f in enumerate(self.f):  # keep the wall thickness on bent plates
+            for a in f:
+                push[a] = max(push[a], 1 / max(fn[i].dot(nrm[a].normalized()), 0.5))
+        self.v += [v - k.normalized() * t * s for v, k, s in zip(list(self.v), nrm, push)]
+        self.w = list(self.w) + [dict(w) for w in self.w]
+        edges = {}
+        for i, f in enumerate(self.f):
+            for a, b in zip(f, f[1:] + f[:1]):
+                edges[(a, b)] = i
+        for i in range(len(self.f)):
+            self.add_face([a + n for a in reversed(self.f[i])], inner or self.col[i], self.mat[i], self.smooth[i], self.jit[i])
+        for (a, b), i in edges.items():
+            if (b, a) not in edges:
+                self.add_face((b, a, a + n, b + n), edge or self.col[i], self.mat[i], False, self.jit[i])
+        return self
 
     def outward(self) -> "Mesh":
         """Turn all faces outwards. Real-time rendering culls back faces, so a part wound
@@ -528,6 +582,114 @@ def decal(surface: Mesh | BVHTree, poly: Sequence[tuple[float, float]], origin, 
         m.add_face(q if not flip else tuple(reversed(q)), col, mat, jit=0)
     m.w = [{} for _ in m.v]
     return m
+
+
+def facets(points: dict, faces: Sequence[tuple], mat="matte", jit=0.02) -> Mesh:
+    """Open sheet from named points. faces: ("a b c d", colour[, material])."""
+    m = Mesh()
+    names = list(points)
+    m.v = [V(points[k]) for k in names]
+    at = {k: i for i, k in enumerate(names)}
+    for f, col, *rest in faces:
+        m.add_face([at[k] for k in f.split()], col, rest[0] if rest else mat, jit=jit)
+    used = sorted({i for f in m.f for i in f})
+    back = {a: i for i, a in enumerate(used)}
+    m.v = [m.v[i] for i in used]
+    m.f = [tuple(back[i] for i in f) for f in m.f]
+    m.w = [{} for _ in m.v]
+    return m
+
+
+def grid(rows: Sequence[Sequence], paint, mat="matte", jit=0.02, skip=()) -> Mesh:
+    """Open sheet from rows of points. paint: colour or fn(row, column) -> colour or
+    (colour, material). `skip` holds (row, column) cells to leave open: real holes."""
+    m = Mesh()
+    n = len(rows[0])
+    for r in rows:
+        assert len(r) == n
+        m.v += [V(p) for p in r]
+    for i in range(len(rows) - 1):
+        for j in range(n - 1):
+            if (i, j) in skip:
+                continue
+            c = paint(i, j) if callable(paint) else paint
+            c, k = c if isinstance(c, tuple) else (c, mat)
+            a = i * n + j
+            m.add_face((a, a + 1, a + n + 1, a + n), c, k, jit=jit)
+    m.w = [{} for _ in m.v]
+    return m
+
+
+def rimmed(points: dict, faces: Sequence[tuple], rims: dict, away, mat="metal", rim_mat=None, step_col=None, jit=0.02) -> Mesh:
+    """Armour plate from flat facets with a raised border.
+
+    faces: ("a b c d", colour). rims: {"a b": (width, colour[, sink, step[, material]])} for
+    outline edges, in either direction. The panel sits `sink` below the border, reached over a
+    slope `step` wide. `away`: a point behind the plate, so that it knows its outside."""
+    pts = {k: V(p) for k, p in points.items()}
+    away = V(away)
+
+    def newell(ks):
+        n = V((0, 0, 0))
+        for a, b in zip(ks, ks[1:] + ks[:1]):
+            p, q = pts[a], pts[b]
+            n += V(((p.y - q.y) * (p.z + q.z), (p.z - q.z) * (p.x + q.x), (p.x - q.x) * (p.y + q.y)))
+        return n.normalized()
+
+    turned = []
+    for f, *rest in faces:
+        ks = f.split()
+        c = sum((pts[k] for k in ks), V((0, 0, 0))) / len(ks)
+        turned.append((" ".join(ks if newell(ks).dot(c - away) > 0 else ks[::-1]), *rest))
+    faces = turned
+    rim = {}
+    for k, r in rims.items():
+        a, b = k.split()
+        w, col, *rest = r
+        rim[frozenset((a, b))] = (w, col, rest[0] if rest else 0.0, rest[1] if len(rest) > 1 else 0.0, rest[2] if len(rest) > 2 else rim_mat or mat)
+
+    def inset(extra):
+        acc = {}
+        for f, *_ in faces:
+            ks = f.split()
+            n = newell(ks)
+            for i, k in enumerate(ks):
+                a, b = ks[i - 1], ks[(i + 1) % len(ks)]
+                r0, r1 = rim.get(frozenset((a, k))), rim.get(frozenset((k, b)))
+                if not r0 and not r1:
+                    continue
+                w0 = (r0[0] + (r0[3] if extra else 0)) if r0 else 0.0
+                w1 = (r1[0] + (r1[3] if extra else 0)) if r1 else 0.0
+                e0, e1 = (pts[k] - pts[a]).normalized(), (pts[b] - pts[k]).normalized()
+                n0, n1 = n.cross(e0), n.cross(e1)  # both point into the facet
+                # solve p.n0 = w0, p.n1 = w1 in the plane of the facet
+                c = n0.dot(n1)
+                d = max(1 - c * c, 0.05)
+                p = n0 * ((w0 - w1 * c) / d) + n1 * ((w1 - w0 * c) / d)
+                sink = max((r[2] for r in (r0, r1) if r), default=0) if extra else 0
+                acc.setdefault(k, []).append((p, n, sink))
+        out = {}
+        for k, l in acc.items():
+            p = sum((x[0] for x in l), V((0, 0, 0))) / len(l)
+            n = sum((x[1] for x in l), V((0, 0, 0))).normalized()
+            out[k] = pts[k] + p - n * (sum(x[2] for x in l) / len(l))
+        return out
+
+    one, two = inset(False), inset(True)
+    P = dict(pts)
+    P.update({f"{k}|1": v for k, v in one.items()})
+    P.update({f"{k}|2": v for k, v in two.items()})
+    out = []
+    for f, col, *rest in faces:
+        ks = f.split()
+        out.append((" ".join(f"{k}|2" if k in two else k for k in ks), col, rest[0] if rest else mat))
+        for a, b in zip(ks, ks[1:] + ks[:1]):
+            r = rim.get(frozenset((a, b)))
+            if r:
+                out.append((f"{a} {b} {b}|1 {a}|1", r[1], r[4]))
+                if r[3] or r[2]:
+                    out.append((f"{a}|1 {b}|1 {b}|2 {a}|2", step_col or col, rest[0] if rest else mat))
+    return facets(P, out, mat, jit)
 
 
 def snap(surface: Mesh | BVHTree, p, direction, lift=0.0) -> Vector:

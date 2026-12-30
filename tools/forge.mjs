@@ -57,7 +57,7 @@ async function optimise(id) {
     resample({ tolerance: 2e-5 }),
     prune({ keepAttributes: true, keepLeaves: true }),
     // 16-bit linear colour: 8 bits band visibly in the shadows
-    meshopt({ encoder: MeshoptEncoder, level: 'medium', quantizePosition: 14, quantizeNormal: 10, quantizeColor: 16, quantizeWeight: 8 }),
+    meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: 14, quantizeNormal: 10, quantizeColor: 16, quantizeWeight: 8 }),
   );
   const out = join(assets, id, 'model.glb');
   await io.write(out, doc);

@@ -6,16 +6,16 @@ Bibliothek für Three.js-Modelle eines künftigen Spiels: Charaktere, Monster un
 
 ## Auftrag
 
-Der Nutzer schickt Bilder (meist aus ChatGPT, meist Low-Poly; Figuren in A- oder T-Pose, Props normal). Daraus entsteht ein komplettes Modell: modelliert, geriggt, animiert, mit Effekten. Maßstab ist das Bild. So nah wie möglich daran, mit maximalem Detail, starkem Licht und starken VFX. Wie modelliert wird, ist frei.
+Der Nutzer schickt Bilder (meist aus ChatGPT; Figuren in A- oder T-Pose, Props normal). **Alles ist Low-Poly**, weil das geplante Spiel Low-Poly ist: Modelle und Effekte. Daraus entsteht ein komplettes Modell: modelliert, geriggt, animiert, mit Effekten. Maßstab ist das Bild: Er erwartet es 1:1. Nichts dazuerfinden, nichts vereinfachen. Dazu maximales Detail, starkes Licht und starke VFX. Wie modelliert wird, ist frei.
 
 ## Von einem Bild zum fertigen Modell
 
 1. **Bild ablegen:** `library/assets/<id>/reference/front.png` (id: klein, a-z, 0-9, Bindestrich). Weitere Ansichten als `side.png`, `back.png`, `sheet.png`. In `asset.json` unter `references` eintragen.
 2. **Bild genau lesen:** Proportionen in Köpfen, Silhouette, jedes Einzelteil, Materialien, Farbwerte (Pixel messen, nicht schätzen), Asymmetrien, Details an Rändern. Liste der Teile anlegen, bevor Code entsteht.
 3. **Stil bestimmen:** passt ein Eintrag in `library/styles/`? Sonst neuen Stil anlegen. Stile mit Status `favorit` sind gesetzt: Regeln und Palette übernehmen. `verworfen` nicht wieder verwenden.
-4. **`build.py` schreiben.** Die vorhandenen drei sind die Vorlagen: `moosgolem` (Monster, Steine, Zerfall), `fuchslaeuferin` (Mensch, Gesicht, Kleidung, Waffe), `schatztruhe` (Prop mit Klappe und Münzen).
-5. **Form prüfen:** `npm run forge -- <id> --draft --sheet` und `npm run compare -- <id>`. Erst Silhouette, dann Einzelteile (`--part 0,0,1,0.35` zoomt z. B. auf den Kopf). Wiederholen, bis Abweichungen nur noch mit Absicht bestehen.
-6. **Animieren.** Figuren mindestens: Ruhepose, Idle, Walk, Run (wenn es rennt), Attack, Hit, Death. Dazu, was die Figur besonders macht. Props: was sie im Spiel tun.
+4. **`build.py` schreiben.** Vorlagen: `kestrel-guard` (Mensch, Rüstung, Stoff, Hände, Waffe in der Hand, Kampfanimationen) und `moosgolem` (Monster, Steine, Zerfall).
+5. **Form prüfen:** `npm run forge -- <id> --draft --sheet` und `npm run compare -- <id> --view front,side,back`. Erst Silhouette, dann Einzelteile (`--part 0,0,1,0.35` zoomt z. B. auf den Kopf). Farben im Licht `studio` oder `arena` vergleichen. Wiederholen, bis Abweichungen nur noch mit Absicht bestehen.
+6. **Animieren.** Figuren mindestens: Ruhepose, Idle, Walk, Run (wenn es rennt), Attack, Hit, Death. Dazu, was die Figur besonders macht, bei Kämpfern mehrere Angriffe und ein bis zwei Spezialangriffe. Props: was sie im Spiel tun. Bewegung mit `npm run strip` prüfen, siehe „Animieren“.
 7. **Effekte und Licht** in `asset.json` (`vfx`, `events`, `light`, `glow`). Zeitpunkte aus den Animationen ableiten.
 8. **Ansehen, nicht annehmen:** `npm run shoot` für jeden Clip an seinen wichtigen Momenten, auch von hinten und nah am Gesicht. `--audit` meldet Teile, die im Boden versinken.
 9. **Abschließen:** `npm run forge -- <id>`, `npm run thumbs -- <id>`, `npm run check`, `npm run ui`. Status `review` setzen, committen, pushen.
@@ -35,7 +35,11 @@ Rückmeldungen aus dem Viewer enden mit `Ansicht: {…}`. Das Objekt passt direk
 ### Vorlieben
 
 - Maximales Detail, sehr starkes Licht, starke VFX (Auftrag vom Start).
-- Noch kein Urteil zum Stil „Facetten“ und den drei Pilotmodellen.
+- Reines Low-Poly, weil das Spiel so aussehen wird. Darum sind auch Staub, Funken, Druckwellen und Federn kantige Körper, keine weichen Wolken.
+- 1:1 wie auf den Bildern, „sehr, sehr gutes Detail“.
+- Animationen sind ihm besonders wichtig: Waffe gut in der Hand, Lauf, Schläge und besondere Attacken „richtig, richtig gut“.
+- Abgelehnt und gelöscht: „Fuchsläuferin“ („sieht absolut scheiße aus“). Sie war ohne Vorlage erfunden: niedlich, großer Kopf, weiches Gesicht. Menschen nicht so bauen. Die „Schatztruhe“ wollte er vorerst nicht behalten. Der Moosgolem bleibt.
+- Noch kein Urteil zu Kestrel Guard.
 
 ## Befehle
 
@@ -44,7 +48,8 @@ Rückmeldungen aus dem Viewer enden mit `Ansicht: {…}`. Das Objekt passt direk
 | `npm run dev` | Website lokal |
 | `npm run forge -- <id\|all> [--draft] [--sheet [rest\|clips]] [--audit]` | Blender baut `model.glb` und `model.json`; `--draft` ohne GLB, `--sheet` Kontaktbogen in `.forge/<id>/` |
 | `npm run shoot -- <id> --clip Slam --t 1.3 --az 30` | Bild aus der echten Engine; Optionen im Kopf von `tools/shoot.mjs` |
-| `npm run compare -- <id> [--ref bild.png] [--part x,y,w,h]` | Modell neben der Vorlage, Umriss über der Vorlage, Deckung in Prozent (`--crop` schneidet eine Figur aus einem Bogen) |
+| `npm run strip -- <id> --clip Walk,Slash --n 8 --az=90 [--from --to --light studio --full]` | Bildstreifen eines Clips, um Bewegung zu beurteilen (1 bis 2 Sekunden pro Bild; negative Winkel als `--az=-20`) |
+| `npm run compare -- <id> [--view front,side] [--ref bild.png] [--part x,y,w,h]` | Modell neben der Vorlage, Umriss über der Vorlage, Deckung in Prozent (`--crop` schneidet eine Figur aus einem Bogen) |
 | `npm run thumbs -- <id\|all>` | `thumb.webp` und `turntable.webp` für die Bibliothek |
 | `npm run check` | Typen, Tests, Build |
 | `npm run ui [-- desktop\|phone]` | klickt sich durch die gebaute Seite, Bilder in `.forge/ui/` (vorher `npm run build`) |
@@ -65,6 +70,15 @@ tools/                 Befehle von oben
 
 Neue Materialien: `forge/kit/export.py` (`MATERIALS`) **und** `src/engine/materials.ts` (`recipes`). Neue Effekte: `src/catalog/types.ts` und `src/engine/vfx/`.
 
+## Animieren (Lehren aus Kestrel Guard)
+
+- Eine Pose ist ein Wörterbuch aus Kanälen (Hüfte, Füße, Faust, Klinge, Blick …), eine Animation ein `Score` mit Schlüsseln pro Kanal. `flow` hält das Tempo durch die Schlüssel, `rest=True` lässt eine Pose stehen. So bleiben Ausholen, Schlag und Nachschwung getrennt einstellbar.
+- Die Waffe führt: erst Griffpunkt und Klingenrichtung festlegen, dann greifen beide Hände per IK zu. Die Schneide folgt der Schwungrichtung (`lead_with_edge`), die Faust dreht sich ruhig um den Griff (`steady_fists`).
+- `CHECK=1 npm run forge -- kestrel-guard` meldet Hände, die den Griff verlieren, geknickte Handgelenke und Sprünge zwischen zwei Bildern. `CLIPS=Walk,Slash` baut nur diese Clips.
+- Fußziele zählen relativ zur Wurzel, deren Höhe nicht noch einmal addieren.
+- Stoff und lose Platten sind Federn (`Spring`); `avoid` hält sie von den Beinen fern, `floor` vom Boden.
+- Zeigt das Bild Aktionsposen: unter `references` mit `clip`, `t`, `azimuth` eintragen und die Animation genau durch diese Pose führen (`compare --view datei.webp`).
+
 ## Konventionen
 
 - Blender: Z oben, Figur schaut nach -Y, ihre linke Seite ist +X, Meter. In three.js: Y oben, Blick nach +Z. Positionen in `asset.json` sind three.js-Koordinaten.
@@ -74,8 +88,10 @@ Neue Materialien: `forge/kit/export.py` (`MATERIALS`) **und** `src/engine/materi
 - Farbe sitzt in den Vertices, Verschattung in deren Alphakanal. Keine Bildtexturen im Stil „Facetten“.
 - `glow` und `eye` werfen keine gebackene Verschattung; Aufkleber (`decal`, `stroke`) liegen 3 bis 10 mm über der Fläche.
 - Flächen müssen nach außen zeigen, sonst sind sie in Echtzeit unsichtbar (`Mesh.outward()`; Blender-Vorschauen verbergen den Fehler). Bei Innenseiten danach bewusst umdrehen.
-- `frameHeight` in `asset.json` setzen, wenn eine Animation deutlich über die Ruhepose hinausragt (Truhendeckel, Sprung), sonst schneidet die Kamera oben ab.
-- Richtwerte: bis 25.000 Dreiecke, bis 1,5 MB pro Modell. Die Tests brechen bei 60.000 und 3 MB ab.
+- `apart=("Weapon",)` in den Optionen von `build.py` verschattet die Waffe für sich, sonst brennt der Schatten der Ruhepose in den Griff. `ao_floor` begrenzt die Verschattung je Material.
+- `reach` in `asset.json` (Meter je Clip) lässt die Kamera bei ausladenden Angriffen zurückweichen, `plinth` setzt den Radius des Sockels.
+- `frameHeight` in `asset.json` setzen, wenn eine Animation deutlich über die Ruhepose hinausragt (Deckel, Sprung), sonst schneidet die Kamera oben ab.
+- Richtwerte: bis 30.000 Dreiecke, bis 2 MB pro Modell. Die Tests brechen bei 60.000 und 3 MB ab.
 
 ## Stolpersteine
 

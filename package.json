@@ -17,6 +17,7 @@
     "shoot": "node tools/shoot.mjs",
     "thumbs": "node tools/thumbs.mjs",
     "compare": "node tools/compare.mjs",
+    "strip": "node tools/strip.mjs",
     "ui": "node tools/ui.mjs"
   },
   "dependencies": {

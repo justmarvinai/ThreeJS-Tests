@@ -68,6 +68,87 @@ def track(t, *keys):
     return keys[-1][1]
 
 
+def flow(t, keys, loop=None):
+    """Smooth path through keys [(time, value[, "rest"])]. Unlike `track`, the motion keeps its
+    speed while it passes a key, so a swing through several poses stays one swing. It never
+    overshoots, turns around only at keys, and stands still at the ends and at "rest" keys.
+    loop: period of a cycle; the keys then repeat."""
+    n = len(keys)
+    if n == 1:
+        return keys[0][1]
+    if loop:
+        t %= loop
+        i = max((k for k in range(n) if keys[k][0] <= t), default=-1)
+        at = lambda k: (keys[k % n][0] + loop * (k // n), keys[k % n][1], keys[k % n][2:])
+    else:
+        if t <= keys[0][0]:
+            return keys[0][1]
+        if t >= keys[-1][0]:
+            return keys[-1][1]
+        i = max(k for k in range(n) if keys[k][0] <= t)
+        at = lambda k: (keys[k][0], keys[k][1], keys[k][2:]) if 0 <= k < n else None
+
+    def slope(k, c):
+        q, a, b = at(k), at(k - 1), at(k + 1)
+        if a is None or b is None or q[2]:
+            return 0.0
+        h0, h1 = q[0] - a[0], b[0] - q[0]
+        d0, d1 = (q[1][c] - a[1][c]) / h0, (b[1][c] - q[1][c]) / h1
+        if d0 * d1 <= 0:
+            return 0.0
+        m = (d0 * h1 + d1 * h0) / (h0 + h1)
+        return math.copysign(min(abs(m), 3 * min(abs(d0), abs(d1))), d0)
+
+    (t0, v0, _), (t1, v1, _) = at(i), at(i + 1)
+    h = t1 - t0
+    x = (t - t0) / h
+    x2, x3 = x * x, x * x * x
+    return tuple(
+        (2 * x3 - 3 * x2 + 1) * v0[c] + (x3 - 2 * x2 + x) * h * slope(i, c) + (3 * x2 - 2 * x3) * v1[c] + (x3 - x2) * h * slope(i + 1, c)
+        for c in range(len(v0))
+    )
+
+
+class Score:
+    """Keys for any number of channels. Every channel has its own times, so hips can lead and
+    hands can follow. `lag` shifts a whole channel (seconds, > 0 = later) without touching the
+    ends of the clip. end: the pose `home` returns to, if it is not the one at the start."""
+
+    def __init__(self, base: dict, length: float, loop=False, lag: dict | None = None, end: dict | None = None):
+        self.base, self.length, self.loop, self.lag, self.end = base, length, loop, lag or {}, end or base
+        self.keys = {c: [] for c in base}
+
+    def key(self, t, rest=False, **channels):
+        for c, v in channels.items():
+            assert c in self.keys, f"unknown channel {c}"
+            v = tuple(v) if hasattr(v, "__len__") else (v,)
+            self.keys[c].append((t, v, "rest") if rest else (t, v))
+        return self
+
+    def home(self, t=None, *channels):
+        """Back to the base pose at t (default: the end)."""
+        return self.key(self.length if t is None else t, **{c: self.end[c] for c in channels or self.base})
+
+    def at(self, t):
+        out = {}
+        L = self.length
+        for c, v in self.base.items():
+            ks = sorted(self.keys[c], key=lambda k: k[0])
+            v = tuple(v) if hasattr(v, "__len__") else (v,)
+            if not ks:
+                out[c] = v
+                continue
+            d = self.lag.get(c, 0)
+            if self.loop:
+                out[c] = flow(t - d, ks, L)
+                continue
+            if ks[0][0] > 0:
+                ks = [(0, v)] + ks
+            d *= smooth(t / 0.2) * smooth((L - t) / 0.2)
+            out[c] = flow(t - d, ks)
+        return {c: v[0] if len(v) == 1 else v for c, v in out.items()}
+
+
 class Pose:
     def __init__(self, rig: Rig):
         self.rig = rig
@@ -224,6 +305,9 @@ class Spring:
     behind: tuple[str, float] | None = None  # (bone, y): stay behind this plane of that bone
     soften: float = 0.85         # stiffness multiplier per link
     floor: float | None = None   # keep links at least this high above the ground
+    # limbs that push the cloth aside: (bone, radius at its head, radius at its tail)
+    avoid: Sequence[tuple[str, float, float]] = ()
+    side: tuple = (0, -1, 0)     # which way they push it, in the space of the chain's parent
 
 
 @dataclass
@@ -234,6 +318,29 @@ class Clip:
     loop: bool = True
     springs: bool = True
     ground: bool = False   # lift the body whenever it would sink (falls, rolls, deaths)
+
+
+def _push_out(p, G, P, rig, sp, frame):
+    """Move a point out of every limb it touches, towards `side` as seen across the limb:
+    in front of a hanging thigh, on top of a raised one."""
+    want = frame @ V(sp.side)
+    for b, r0, r1 in sp.avoid:
+        a = P[b]
+        axis = G[b] @ (rig.tail[b] - rig.head[b])
+        length = axis.length
+        axis = axis / length
+        k = min(max((p - a).dot(axis) / length, 0), 1)
+        r = r0 + (r1 - r0) * k
+        d = p - (a + axis * (k * length))
+        u = want - axis * want.dot(axis)
+        if u.length < 1e-4 or d.length >= r:
+            continue
+        u.normalize()
+        across = d - u * d.dot(u)
+        need = math.sqrt(max(r * r - across.length_squared, 0)) - d.dot(u)
+        if need > 0:
+            p = p + u * need
+    return p
 
 
 def _simulate(rig: Rig, poses: list[Pose], springs: Sequence[Spring], loop: bool) -> list[Pose]:
@@ -249,6 +356,7 @@ def _simulate(rig: Rig, poses: list[Pose], springs: Sequence[Spring], loop: bool
         for sp in springs:
             G, P = cur.world()
             k = sp.stiff
+            frame = G[rig.parent[sp.bones[0]]]
             for b in sp.bones:
                 par = rig.parent[b]
                 head = P[par] + G[par] @ (rig.head[b] - rig.head[par])
@@ -268,6 +376,10 @@ def _simulate(rig: Rig, poses: list[Pose], springs: Sequence[Spring], loop: bool
                         nx = P[bb] + G[bb] @ loc
                 if sp.floor is not None and nx.z < sp.floor:
                     nx.z = sp.floor
+                if sp.avoid:
+                    nx = _push_out(nx, G, P, rig, sp, frame)
+                    mid = head.lerp(nx, 0.5)
+                    nx = nx + (_push_out(mid, G, P, rig, sp, frame) - mid) * 2
                 nx = head + (nx - head).normalized() * rest.length
                 state[b] = (nx, x)
                 qn = (qb @ rest).rotation_difference(nx - head) @ qb

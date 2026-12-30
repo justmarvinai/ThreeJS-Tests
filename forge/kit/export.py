@@ -33,8 +33,8 @@ MATERIALS = {
     "stone": (0.0, 0.88, 0),
     "foliage": (0.0, 0.80, 0),
     "bone": (0.0, 0.60, 0),
-    "metal": (1.0, 0.34, 0),
-    "gold": (1.0, 0.26, 0),
+    "metal": (0.2, 0.54, 0),
+    "gold": (0.25, 0.5, 0),
     "gem": (0.0, 0.08, 0.6),
     "glow": (0.0, 0.5, 4.0),
     "eye": (0.0, 0.18, 0),
@@ -74,7 +74,7 @@ def _fib(n):
     return out
 
 
-def ambient_occlusion(verts, tris, normals, height, rays=40, ghosts=()):
+def ambient_occlusion(verts, tris, normals, height, rays=40, ghosts=(), inset=0.06):
     """Per-corner AO in 0..1, ray cast in the rest pose. `ghosts` receive but do not cast."""
     solid = [t for i, t in enumerate(tris) if i not in ghosts]
     tree = BVHTree.FromPolygons(verts, solid or tris)
@@ -100,7 +100,7 @@ def ambient_occlusion(verts, tris, normals, height, rays=40, ghosts=()):
                 continue
             if ds is None:
                 ds = [(s * x + u * y + n * z, w) for x, y, z, w in dirs]
-            o = p.lerp(c, 0.06) + n * eps
+            o = p.lerp(c, inset) + n * eps
             occ = 0.0
             for d, w in ds:
                 hit = tree.ray_cast(o + d * near, d, reach)
@@ -113,8 +113,13 @@ def ambient_occlusion(verts, tris, normals, height, rays=40, ghosts=()):
     return out
 
 
-def build_scene(meshes: Mesh | Sequence[Mesh], rig: Rig, name: str, seed=1, ao=True, gradient=0.10):
-    """Create the skinned object. Returns (object, armature, stats)."""
+def build_scene(meshes: Mesh | Sequence[Mesh], rig: Rig, name: str, seed=1, ao=True, gradient=0.10, whole_facets=False, ao_inset=0.06, apart=(), ao_floor=None):
+    """Create the skinned object. Returns (object, armature, stats).
+    whole_facets: shade and tint every modelled face as one flat facet, however it is
+    triangulated and even if it is slightly bent. ao_inset: how far from the corner towards the
+    middle of a facet its occlusion is measured; more keeps hidden corners from staining it. apart: bones
+    whose parts travel (a weapon); body and part do not darken each other. ao_floor: darkest
+    value per material, for thin cloth that flies up and shows its lining."""
     _reset()
     m = meshes if isinstance(meshes, Mesh) else merge(meshes)
     lo, hi = m.bounds()
@@ -152,6 +157,13 @@ def build_scene(meshes: Mesh | Sequence[Mesh], rig: Rig, name: str, seed=1, ao=T
     rnd = random.Random(seed)
     lin = {c: np.array(hex_rgb(c)) for c in set(m.col)}
     ja = [rnd.uniform(-1, 1) for _ in range(nt)]
+    if whole_facets:
+        ja = [ja[i % nt] for i in ids]
+        whole = {i: n for i, _, n in m.centers()}
+        for i, f in enumerate(ids):
+            n = whole[int(f)]
+            if n.dot(nrm[i]) > 0.5:  # triangulation may have turned a degenerate sliver around
+                nrm[i] = n.copy()
     base = np.array([lin[m.col[i]] for i in ids])
     jit = np.array([m.jit[i] for i in ids])
     val = 1 + np.array(ja) * jit * 2.2
@@ -163,13 +175,24 @@ def build_scene(meshes: Mesh | Sequence[Mesh], rig: Rig, name: str, seed=1, ao=T
     col *= g[:, :, None]
     t0 = time.time()
     ghosts = {i for i, f in enumerate(ids) if m.mat[f] in ("glow", "eye")}
-    a = ambient_occlusion(verts, tris, nrm, height, ghosts=ghosts) if ao else np.ones((nt, 3), np.float32)
+    a = np.ones((nt, 3), np.float32)
+    if ao:
+        rides = lambda i: next((b for b in apart if b in (m.w[i] if i < len(m.w) else {})), "")
+        side = [rides(m.f[f][0]) for f in ids]
+        for g_ in set(side):
+            idx = [i for i in range(nt) if side[i] == g_]
+            a[idx] = ambient_occlusion(verts, [tris[i] for i in idx], [nrm[i] for i in idx], height, ghosts={k for k, i in enumerate(idx) if i in ghosts}, inset=ao_inset)
+    for name_, low_ in (ao_floor or {}).items():
+        rows = [i for i in range(nt) if m.mat[ids[i]] == name_]
+        a[rows] = low_ + (1 - low_) * a[rows]
     a[emissive] = 1
     rgba = np.concatenate([np.clip(col, 0, 1), a[:, :, None]], axis=2).astype(np.float32)
     ca = me.color_attributes.new("Color", "FLOAT_COLOR", "CORNER")
     ca.data.foreach_set("color", rgba.reshape(-1))
     me.color_attributes.active_color = ca
     me.attributes.remove(me.attributes["fid"])
+    if whole_facets:
+        me.normals_split_custom_set([nrm[i] for i in range(nt) for _ in range(3)])
 
     obj = bpy.data.objects.new(name, me)
     bpy.context.collection.objects.link(obj)

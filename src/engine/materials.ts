@@ -38,8 +38,8 @@ const recipes: Record<string, Recipe> = {
   stone: { rough: 0.86, grain: 'stone' },
   foliage: { rough: 0.78, soft: 0.14, sheen: 0.2 },
   bone: { rough: 0.6, soft: 0.06 },
-  metal: { rough: 0.36, metal: 0.78, grain: 'metal' },
-  gold: { rough: 0.27, metal: 0.8, grain: 'metal' },
+  metal: { rough: 0.54, metal: 0.2, grain: 'metal' },
+  gold: { rough: 0.5, metal: 0.25, grain: 'metal' },
   gem: { rough: 0.06, clearcoat: 1, gem: true, ao: 0.4 },
   glow: { rough: 0.5, emissive: 2.1, ao: 0 },
   eye: { rough: 0.12, clearcoat: 1, ao: 0.3 },
@@ -73,7 +73,7 @@ const grainOf = (kind: Recipe['grain'], p: N): { color: N; rough: N } => {
     }
     case 'metal': {
       const n = mx_fractal_noise_float(p.mul(16), 3);
-      return { color: float(1).add(n.mul(0.05)), rough: n.mul(0.1) };
+      return { color: float(1).add(n.mul(0.045)), rough: n.mul(0.035) };
     }
     default:
       return { color: float(1), rough: float(0) };

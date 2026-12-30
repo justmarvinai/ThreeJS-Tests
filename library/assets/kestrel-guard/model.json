@@ -1,0 +1,105 @@
+{
+  "triangles": 30037,
+  "bones": 86,
+  "materials": [
+    "cloth",
+    "gem",
+    "glow",
+    "gold",
+    "leather",
+    "metal"
+  ],
+  "size": [
+    1.626,
+    1.899,
+    1.993
+  ],
+  "bytes": 1960900,
+  "clips": [
+    {
+      "name": "A-Pose",
+      "duration": 0.033,
+      "loop": true
+    },
+    {
+      "name": "T-Pose",
+      "duration": 0.033,
+      "loop": true
+    },
+    {
+      "name": "Idle",
+      "duration": 3.6,
+      "loop": true
+    },
+    {
+      "name": "Walk",
+      "duration": 1.1,
+      "loop": true
+    },
+    {
+      "name": "Sprint",
+      "duration": 0.6,
+      "loop": true
+    },
+    {
+      "name": "SprintToGuard",
+      "duration": 1.067,
+      "loop": false
+    },
+    {
+      "name": "Slash",
+      "duration": 1.133,
+      "loop": false
+    },
+    {
+      "name": "Combo",
+      "duration": 2.533,
+      "loop": false
+    },
+    {
+      "name": "DownwardCut",
+      "duration": 1.6,
+      "loop": false
+    },
+    {
+      "name": "Thrust",
+      "duration": 1.3,
+      "loop": false
+    },
+    {
+      "name": "Whirl",
+      "duration": 1.933,
+      "loop": false
+    },
+    {
+      "name": "WingCut",
+      "duration": 1.733,
+      "loop": false
+    },
+    {
+      "name": "KestrelDive",
+      "duration": 2.733,
+      "loop": false
+    },
+    {
+      "name": "Block",
+      "duration": 1.3,
+      "loop": false
+    },
+    {
+      "name": "Hit",
+      "duration": 0.8,
+      "loop": false
+    },
+    {
+      "name": "Salute",
+      "duration": 2.6,
+      "loop": false
+    },
+    {
+      "name": "Death",
+      "duration": 2.9,
+      "loop": false
+    }
+  ]
+}

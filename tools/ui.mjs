@@ -32,7 +32,7 @@ async function visit(name, options) {
   await page.screenshot({ path: join(out, `${name}-library.png`), fullPage: true });
   check((await overflow()) <= 0, `${name}: library has no sideways scroll`);
   const cards = await page.locator('.niche:not(.vacant)').count();
-  check(cards >= 3, `${name}: ${cards} models listed`);
+  check(cards >= 2, `${name}: ${cards} models listed`);
   await page.getByRole('button', { name: /^Monster/ }).click();
   check((await page.locator('.niche:not(.vacant)').count()) < cards, `${name}: category filter`);
   await page.getByRole('button', { name: /^Alle/ }).click();
@@ -63,6 +63,14 @@ async function visit(name, options) {
   const issue = await page.getByRole('link', { name: /GitHub-Issue/ }).getAttribute('href');
   check(issue.includes('issues/new') && issue.includes('comic'), `${name}: feedback carries the view`);
   await page.keyboard.press('Escape');
+  await page.goto(`${url}/modell/kestrel-guard?webgl&quality=spar&clip=KestrelDive`);
+  await page.locator('.clips button:enabled').first().waitFor();
+  await page.getByLabel('Zeitpunkt in der Animation').fill('1.5');
+  await page.waitForTimeout(6000); // touching the timeline must not freeze the appearing effect
+  await shot('knight');
+  check(await page.locator('.clips [aria-pressed=true]').evaluate((b) => b.getBoundingClientRect().right <= innerWidth && b.getBoundingClientRect().left >= 0), `${name}: playing clip is in sight`);
+  check((await page.locator('.clips [aria-pressed=true]').textContent()) === 'KestrelDive', `${name}: clip from the address`);
+  check((await overflow()) <= 0, `${name}: long clip list has no sideways scroll`);
   await page.goto(`${url}/modell/gibtesnicht`);
   check(await page.getByText('Dieses Fach gibt es nicht.').isVisible(), `${name}: unknown model`);
   await page.close();

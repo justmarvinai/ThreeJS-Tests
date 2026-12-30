@@ -153,6 +153,12 @@ export function Viewer({ asset }: { asset: AssetEntry }) {
   useEffect(() => {
     if (stage.current?.model) stage.current.model.speed = speed;
   }, [speed, ready]);
+  // on phones the clips form one long row: keep the playing one in sight
+  useEffect(() => {
+    const row = dock.current?.querySelector('.clips');
+    const on = row?.querySelector<HTMLElement>('[aria-pressed=true]');
+    if (row && on) row.scrollTo({ left: on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' });
+  }, [clip, ready]);
   useEffect(() => void (ready && stage.current?.fixQuality(quality === 'auto' ? null : quality)), [quality, ready]);
 
   // ---------------------------------------------------------------- actions

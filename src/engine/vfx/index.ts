@@ -2,8 +2,8 @@
 import { Color, Group, Object3D, PointLight, Vector3 } from 'three/webgpu';
 import type { Anchor, AmbientFx, AssetEntry, EventFx } from '../../catalog/types';
 import { u } from '../uniforms';
-import { Debris, Trail, beam, shockwave } from './meshes';
-import { burst, dust, embers, motes, sparkle } from './particles';
+import { Crescent, Debris, Dust, Feathers, Trail, beam, shockwave } from './meshes';
+import { burst, embers, motes, sparkle } from './particles';
 
 interface Shot {
   object: Object3D;
@@ -88,11 +88,15 @@ export class Vfx {
       case 'burst':
         return burst(e);
       case 'dust':
-        return dust(e);
+        return new Dust(e.color, e.count, e.size, e.radius);
       case 'shockwave':
         return shockwave(e.color, e.radius, e.life);
       case 'debris':
         return new Debris(e.color, e.count, e.speed, e.size);
+      case 'feathers':
+        return new Feathers(e.color, e.count, e.speed, e.size, e.life, e.up);
+      case 'crescent':
+        return new Crescent(e.color, e.size, e.speed, e.life, e.yaw, e.tilt);
       default:
         return null;
     }
@@ -100,7 +104,7 @@ export class Vfx {
 
   private prepare(e: EventFx) {
     if (e.fx === 'trail') {
-      const key = `${e.from}|${e.to}`;
+      const key = `${e.from}|${e.to}|${e.color}`;
       if (!this.trails.has(key)) {
         const trail = new Trail(e.color);
         this.group.add(trail.mesh);
@@ -140,7 +144,7 @@ export class Vfx {
     for (const e of list) {
       const crossed = to >= from ? e.t > from && e.t <= to : e.t > from || e.t <= to;
       if (crossed) this.fire(e);
-      if (e.fx === 'trail' && to >= e.t && to <= e.until) this.trails.get(`${e.from}|${e.to}`)!.trail.active = true;
+      if (e.fx === 'trail' && to >= e.t && to <= e.until) this.trails.get(`${e.from}|${e.to}|${e.color}`)!.trail.active = true;
     }
   }
 

@@ -37,6 +37,46 @@ export const lights: LightPreset[] = [
     vignette: 0.32,
   },
   {
+    id: 'studio',
+    name: 'Studio',
+    sky: { top: '#dfe3e8', horizon: '#f3f4f6', floor: '#d5d8dc' },
+    key: { color: '#fffaf4', intensity: 1.45, azimuth: 14, elevation: 52 },
+    rims: [
+      { color: '#eef4ff', intensity: 0.55, azimuth: 205, elevation: 40 },
+      { color: '#f4f6ff', intensity: 0.4, azimuth: -70, elevation: 26 },
+    ],
+    panels: [
+      { color: '#ffffff', power: 5, azimuth: 20, elevation: 60, size: [6, 4] },
+      { color: '#eef3fa', power: 2.4, azimuth: -90, elevation: 25, size: [3, 6] },
+      { color: '#eef3fa', power: 2.4, azimuth: 95, elevation: 25, size: [3, 6] },
+    ],
+    env: { sky: '#c0c6cf', ground: '#b4b2b4', intensity: 1.35 },
+    exposure: 0.86,
+    bloom: 0.12,
+    vignette: 0.1,
+  },
+  {
+    // true colours like Studio, but on a dark ground where effects can shine
+    id: 'arena',
+    name: 'Arena',
+    sky: { top: '#1a2029', horizon: '#525d6a', floor: '#3a434d' },
+    key: { color: '#fff5e8', intensity: 2.35, azimuth: 26, elevation: 50 },
+    rims: [
+      { color: '#dcebff', intensity: 2.3, azimuth: 205, elevation: 34 },
+      { color: '#ffd9ac', intensity: 1.3, azimuth: -122, elevation: 20 },
+    ],
+    panels: [
+      { color: '#fffaf2', power: 7, azimuth: 28, elevation: 52, size: [5, 3.5] },
+      { color: '#eef3fa', power: 3.2, azimuth: -85, elevation: 24, size: [2.5, 6] },
+      { color: '#eef3fa', power: 3.2, azimuth: 100, elevation: 24, size: [2.5, 6] },
+      { color: '#ffffff', power: 5, azimuth: 188, elevation: 34, size: [6, 1.8] },
+    ],
+    env: { sky: '#b2b7c0', ground: '#8d8c90', intensity: 1.15 },
+    exposure: 0.9,
+    bloom: 0.3,
+    vignette: 0.34,
+  },
+  {
     id: 'abendsonne',
     name: 'Abendsonne',
     sky: { top: '#5b6f9c', horizon: '#ffb98a', floor: '#b98569' },
