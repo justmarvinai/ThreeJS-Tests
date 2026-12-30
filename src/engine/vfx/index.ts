@@ -3,9 +3,13 @@ import { Color, Group, Object3D, PointLight, Vector3 } from 'three/webgpu';
 import type { Anchor, AmbientFx, AssetEntry, EventFx } from '../../catalog/types';
 import { u } from '../uniforms';
 import { Cracks, Dart, Orb, Pillar, Sigil, Spikes, type Shot } from './arcane';
+import { Host, Rays, Streak, Ward } from './dawn';
+import { Stag, Thorns } from './hunt';
 import { Crescent, Debris, Dust, Feathers, Trail, beam, shockwave } from './meshes';
+import { Bubble, Splash, Wave } from './sea';
 import { Dome, Rift, Toll } from './sound';
 import { burst, embers, implode, motes, sparkle } from './particles';
+import { Hum, Puff, Smoke, Swarm } from './swarm';
 
 const v = new Vector3();
 const w = new Vector3();
@@ -64,6 +68,17 @@ export class Vfx {
         });
         break;
       }
+      case 'swarm':
+      case 'smoke': {
+        const e = fx.type === 'swarm' ? new Hum(fx) : new Smoke(fx);
+        this.group.add(e.object);
+        this.ambient.push((dt) => {
+          this.locate(fx.at, e.origin);
+          e.strength = fade(this.scaleOf(fx.scaleBy));
+          e.update(dt);
+        });
+        break;
+      }
       case 'light': {
         const l = new PointLight(new Color(fx.color), fx.intensity, fx.distance ?? 4, 1.8);
         this.group.add(l);
@@ -108,12 +123,34 @@ export class Vfx {
         return new Sigil(e.color, e.radius, e.life, e.marks);
       case 'dart':
         return new Dart(e.color, e.size, e.life, e.flight);
+      case 'thorns':
+        return new Thorns(e.color, e.radius, e.height, e.life, e.count, e.close);
+      case 'stag':
+        return new Stag(e.color, e.size, e.flight, e.from, e.beat);
+      case 'wave':
+        return new Wave(e.color, e.accent ?? '#ff7a55', e.width, e.height);
+      case 'bubble':
+        return new Bubble(e.color, e.accent, e.radius, e.life, e.count);
+      case 'splash':
+        return new Splash(e.color, e.radius, e.height, e.life, e.count);
       case 'toll':
         return new Toll(e.color, e.radius, e.life, e.count, e.gap, e.yaw, e.tilt, e.push);
       case 'dome':
         return new Dome(e.color, e.radius, e.height, e.life, e.accent);
       case 'rift':
         return new Rift(e.color, e.width, e.life, e.flight, e.stone);
+      case 'swarm':
+        return new Swarm(e, e.home ? (out) => this.locate(e.home!, out) : undefined);
+      case 'puff':
+        return new Puff(e.color, e.count, e.size, e.spread, e.life);
+      case 'rays':
+        return new Rays(e.color, e.radius, e.life, e.count, e.yaw, e.tilt);
+      case 'host':
+        return new Host(e.color, e.count, e.radius, e.size, e.life, e.hole);
+      case 'ward':
+        return new Ward(e.color, e.radius, e.height, e.life, e.count, e.accent);
+      case 'streak':
+        return new Streak(e.color, e.width, e.life, e.flight);
       default:
         return null;
     }

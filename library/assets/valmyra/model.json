@@ -1,0 +1,81 @@
+{
+  "triangles": 50908,
+  "bones": 136,
+  "materials": [
+    "cloth",
+    "gem",
+    "glow",
+    "gold",
+    "hair",
+    "leather",
+    "metal"
+  ],
+  "size": [
+    4.987,
+    2.557,
+    1.529
+  ],
+  "bytes": 2407704,
+  "clips": [
+    {
+      "name": "A-Pose",
+      "duration": 0.033,
+      "loop": true
+    },
+    {
+      "name": "Idle",
+      "duration": 5.2,
+      "loop": true
+    },
+    {
+      "name": "Walk",
+      "duration": 1.233,
+      "loop": true
+    },
+    {
+      "name": "Charge",
+      "duration": 0.833,
+      "loop": true
+    },
+    {
+      "name": "Retreat",
+      "duration": 1.5,
+      "loop": false
+    },
+    {
+      "name": "FeatherCut",
+      "duration": 2.3,
+      "loop": false
+    },
+    {
+      "name": "SwordRain",
+      "duration": 3.6,
+      "loop": false
+    },
+    {
+      "name": "HonorGuard",
+      "duration": 3.9,
+      "loop": false
+    },
+    {
+      "name": "ThousandSwords",
+      "duration": 6.4,
+      "loop": false
+    },
+    {
+      "name": "Hit",
+      "duration": 0.933,
+      "loop": false
+    },
+    {
+      "name": "Victory",
+      "duration": 3.8,
+      "loop": false
+    },
+    {
+      "name": "Death",
+      "duration": 5,
+      "loop": false
+    }
+  ]
+}

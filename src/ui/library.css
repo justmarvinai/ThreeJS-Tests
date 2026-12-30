@@ -7,6 +7,9 @@
 .library nav button:hover { color: var(--text); }
 .library nav button[aria-pressed='true'] { color: var(--text); background: var(--board); }
 .library nav small { font-size: 12px; opacity: 0.65; margin-left: 2px; font-variant-numeric: tabular-nums; }
+.library .tiers { flex-basis: 100%; order: 4; margin-top: -4px; }
+.tiers button { display: flex; align-items: center; gap: 8px; }
+.tiers i { width: 9px; height: 9px; rotate: 45deg; background: var(--tier); }
 .search { margin-left: auto; display: flex; align-items: center; gap: 9px; padding: 0 12px; border-radius: 9px; background: var(--wall-deep); color: var(--text-soft); flex: 0 1 270px; min-width: 200px; }
 .search input { flex: 1; min-width: 0; padding: 9px 0; border: 0; background: none; outline: none; color: var(--text); }
 .search input::placeholder { color: var(--text-soft); opacity: 0.8; }
@@ -39,8 +42,14 @@
   transition: opacity 0.3s;
 }
 .niche a:hover .box::after { opacity: 0.55; }
-.niche.legendary .box { outline: 2px solid var(--brass); outline-offset: -2px; }
-.niche.epic .box { outline: 2px solid #9a5fd6; outline-offset: -2px; }
+.niche.common { --tier: var(--common); }
+.niche.uncommon { --tier: var(--uncommon); }
+.niche.rare { --tier: var(--rare); }
+.niche.epic { --tier: var(--epic); }
+.niche.legendary { --tier: var(--legendary); }
+.niche:is(.common, .uncommon, .rare, .epic, .legendary) .box { outline: 2px solid var(--tier); outline-offset: -2px; }
+.tier { position: absolute; left: 50%; bottom: 100%; translate: -50% 50%; display: flex; gap: 3px; padding: 3px 7px; border-radius: 4px; background: #142126; box-shadow: 0 1px 3px rgb(0 0 0 / 0.5); }
+.tier i { width: 8px; height: 8px; rotate: 45deg; scale: 0.82; background: linear-gradient(135deg, color-mix(in oklab, var(--tier), white 45%), var(--tier) 55%); }
 .niche:not(.vacant) .box::before { /* contact shadow */
   content: ''; position: absolute; left: 50%; bottom: 2%; width: 74%; height: 10%; translate: -50% 0; border-radius: 50%;
   background: radial-gradient(closest-side, rgb(4 10 13 / 0.62), rgb(4 10 13 / 0.3) 55%, transparent);

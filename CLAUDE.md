@@ -15,7 +15,7 @@ Der Nutzer schickt Bilder (meist aus ChatGPT; Figuren in A- oder T-Pose, Props n
 1. **Bild ablegen:** `library/assets/<id>/reference/front.png` (id: klein, a-z, 0-9, Bindestrich). Weitere Ansichten als `side.png`, `back.png`, `sheet.png`. In `asset.json` unter `references` eintragen.
 2. **Bild genau lesen:** Proportionen in Köpfen, Silhouette, jedes Einzelteil, Materialien, Farbwerte (Pixel messen, nicht schätzen), Asymmetrien, Details an Rändern. Liste der Teile anlegen, bevor Code entsteht.
 3. **Stil bestimmen:** passt ein Eintrag in `library/styles/`? Sonst neuen Stil anlegen. Stile mit Status `favorit` sind gesetzt: Regeln und Palette übernehmen. `verworfen` nicht wieder verwenden.
-4. **`build.py` schreiben.** Vorlagen: `kestrel-guard` (Mensch, Rüstung, Stoff, Hände, Schwert), `nocthar` (eigener Entwurf, Stangenwaffe, Magie, schwebende Teile, Umhang; nutzt den Kampfbaukasten `forge/kit/fighter.py`), `tolgrim` (eigener Entwurf, schwerer Hammer, Aufbau auf dem Rücken, Glocken und Ketten; nutzt dazu den Rüstungsbaukasten `forge/kit/armor.py`) und `moosgolem` (Monster, Steine, Zerfall).
+4. **`build.py` schreiben.** Vorlagen: `kestrel-guard` (Mensch, Rüstung, Stoff, Hände, Schwert), `nocthar` (eigener Entwurf, Stangenwaffe, Magie, schwebende Teile, Umhang; nutzt den Kampfbaukasten `forge/kit/fighter.py`), `tolgrim` (eigener Entwurf, schwerer Hammer, Aufbau auf dem Rücken, Glocken und Ketten; nutzt dazu den Rüstungsbaukasten `forge/kit/armor.py`), `valmyra` (Flügel aus Schwertern, die einzeln fliegen; Flug, Riesenschwert), `ondra` (Anker, Mantel, Wasser), `eskil` (Bogen in der linken Hand, Geweih), `imke` (Stab, Bienenschwarm), `jost` (Schild und Forke, einfachster Held) und `moosgolem` (Monster, Steine, Zerfall).
 5. **Form prüfen:** `npm run forge -- <id> --draft --sheet` und `npm run compare -- <id> --view front,side,back`. Erst Silhouette, dann Einzelteile (`--part 0,0,1,0.35` zoomt z. B. auf den Kopf). Farben im Licht `studio` oder `arena` vergleichen. Wiederholen, bis Abweichungen nur noch mit Absicht bestehen.
 6. **Animieren.** Figuren mindestens: Ruhepose, Idle, Walk, Run (wenn es rennt), Attack, Hit, Death. Dazu, was die Figur besonders macht, bei Kämpfern mehrere Angriffe und ein bis zwei Spezialangriffe. Props: was sie im Spiel tun. Bewegung mit `npm run strip` prüfen, siehe „Animieren“.
 7. **Effekte und Licht** in `asset.json` (`vfx`, `events`, `light`, `glow`). Zeitpunkte aus den Animationen ableiten.
@@ -69,7 +69,8 @@ Rückmeldungen aus dem Viewer enden mit `Ansicht: {…}`. Das Objekt passt direk
 - 1:1 wie auf den Bildern, „sehr, sehr gutes Detail“.
 - Animationen sind ihm besonders wichtig: Waffe gut in der Hand, Lauf, Schläge und besondere Attacken „richtig, richtig gut“.
 - Abgelehnt und gelöscht: „Fuchsläuferin“ („sieht absolut scheiße aus“). Sie war ohne Vorlage erfunden: niedlich, großer Kopf, weiches Gesicht. Menschen nicht so bauen. Die „Schatztruhe“ wollte er vorerst nicht behalten. Der Moosgolem bleibt.
-- Für den Hero Collector soll das Konzept eines Helden auch ganz hier entstehen. Nocthar (Mondbrecher) und Tolgrim (Sturmläuter) sind die ersten beiden Legendären, beide Urteile stehen noch aus. Nach Nocthar kam ohne Kommentar der Auftrag für einen weiteren.
+- Für den Hero Collector soll das Konzept eines Helden auch ganz hier entstehen. Nocthar (Mondbrecher) und Tolgrim (Sturmläuter) sind die ersten beiden Legendären; danach kam ohne Kommentar jeweils der nächste Auftrag, beide Urteile stehen noch aus.
+- Dann die fünf Seltenheiten, je ein Held: Jost (gewöhnlich), Imke (ungewöhnlich), Eskil (selten), Ondra (episch), Valmyra (legendär). Vorgabe: Grundangriff plus 1, 1, 2, 2 bis 3, 3 Fähigkeiten, „visually fitting to their rarity“. Urteile stehen aus.
 - **Freigegeben:** Kestrel Guard („Perfekt, der ist gut geworden“) und Moosgolem („sieht auch sehr gut aus“). Der Stil „Facetten“ ist damit gesetzt.
 
 ## Befehle
@@ -101,7 +102,7 @@ src/ui/                Bibliothek, Viewer, Feedback
 tools/                 Befehle von oben
 ```
 
-Neue Materialien: `forge/kit/export.py` (`MATERIALS`) **und** `src/engine/materials.ts` (`recipes`). Neue Effekte: `src/catalog/types.ts` und `src/engine/vfx/` (`arcane.ts` hat Magie: Schwerkraftkugel, Lichtsäule, Kristalle, Bodenrisse, Siegel, Geschosse, Lichtblitz; `sound.ts` hat Klangringe `toll`, den Glockenschild `dome` und den Schmelzriss `rift`).
+Neue Materialien: `forge/kit/export.py` (`MATERIALS`) **und** `src/engine/materials.ts` (`recipes`). Neue Effekte: `src/catalog/types.ts` und `src/engine/vfx/` (`arcane.ts` hat Magie: Schwerkraftkugel, Lichtsäule, Kristalle, Bodenrisse, Siegel, Geschosse, Lichtblitz; `sound.ts` hat Klangringe `toll`, den Glockenschild `dome` und den Schmelzriss `rift`; `dawn.ts` hat Lichtstrahlen `rays`, Geisterschwerter `host`, den Lichtwall `ward` und die Lichtspur eines Wurfs `streak`; `swarm.ts` hat den Bienenschwarm `swarm` und Rauch (`smoke` dauernd, `puff` als Stoß), `hunt.ts` den Geisterhirsch `stag` und Dornenranken `thorns`, `sea.ts` die Flutwelle `wave`, Gischt `splash` und die Schutzblase `bubble`).
 
 ## Animieren (Lehren aus Kestrel Guard)
 
@@ -121,6 +122,9 @@ Neue Materialien: `forge/kit/export.py` (`MATERIALS`) **und** `src/engine/materi
 - Steht die Waffe am Boden (`world=1`) und der Körper geht tief, zeigt der Ellbogen nach hinten (`polr=(-0.3, 0.95, -0.1)`), sonst klappt der Arm um.
 - Bewegt ein Clip etwas von Hand, das sonst eine Feder ist (Glocke beim Läuten), die Feder mit `still=("Toll",)` am Clip abschalten.
 - Riesige Dinge (Tolgrims große Glocke) liegen winzig im Körper und hängen an Knochen unter `Root`, die sie aufblasen. Bruchstücke fallen in `shatter` auf ihre eigenen Ecken und kippen flach.
+- Teile, die einzeln fliegen (Valmyras Schwerter): eigener Knochen je Teil, im Clip `c["each"] = f(sd, i, pos, quat)`; die Funktion gibt Ort, Drehung und Größe in der Welt zurück oder `None`, dann sitzt das Teil an seinem Platz. Rückweg immer mit `homeward`, damit nichts springt.
+- Flügel: `wl`/`wr` = (offen 0 bis 1, nach hinten, heben, spreizen). Federn schauen einen Moment zurück (`late`), dadurch rollt der Schlag nach außen durch.
+- Steht eine losgelassene Waffe (`hold=0`), `wat`/`wblade`/`wedge` am Anfang **und** am Ende setzen, sonst wandert sie durch `home()` langsam weg.
 - Steht im Angriff etwas Großes beim Gegner, es 0,4 m zur rechten Seite des Helden rücken, sonst verdeckt es ihn in der Standardansicht.
 - Zeigt das Bild Aktionsposen: unter `references` mit `clip`, `t`, `azimuth` eintragen und die Animation genau durch diese Pose führen (`compare --view datei.webp`).
 
@@ -137,8 +141,9 @@ Neue Materialien: `forge/kit/export.py` (`MATERIALS`) **und** `src/engine/materi
 - `reach` in `asset.json` (Meter je Clip) lässt die Kamera bei ausladenden Angriffen zurückweichen, `plinth` setzt den Radius des Sockels.
 - Oranges Leuchten kippt durch die Tonwertkurve ins Lachsrosa: Glut eher gelb anlegen (`#ffae14`), Effekte in `#ffa61e` bis `#ffb836`. Warme Dauerlichter unter 0,8, sonst wird Eisen braun und Grünspan neongrün.
 - Lichtblitze (`flash`) sparsam: über etwa 15 in Körpernähe kippt Gold ins Neongelbe.
+- `frameWidth` in `asset.json` setzen, wenn die Ruhepose viel breiter ist als die Figur je steht (offene Flügel), sonst steht sie winzig auf der Bühne.
 - `frameHeight` in `asset.json` setzen, wenn eine Animation deutlich über die Ruhepose hinausragt (Deckel, Sprung), sonst schneidet die Kamera oben ab.
-- Richtwerte: bis 30.000 Dreiecke, bis 2 MB pro Modell; Legendäre dürfen mehr (Nocthar 38.000, Tolgrim 49.500). Die Tests brechen bei 60.000 und 3 MB ab.
+- Richtwerte: bis 30.000 Dreiecke, bis 2 MB pro Modell; Legendäre dürfen mehr (Nocthar 38.000, Tolgrim 49.500, Valmyra 51.000). Die Tests brechen bei 60.000 und 3 MB ab.
 
 ## Stolpersteine
 

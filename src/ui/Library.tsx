@@ -1,12 +1,13 @@
 import { useDeferredValue, useMemo, useState, type CSSProperties, type PointerEvent } from 'react';
 import { Search } from 'lucide-react';
 import { assets, kindLabel, rarityLabel, styleById, styles } from '../catalog/catalog';
-import type { AssetEntry, AssetKind } from '../catalog/types';
+import type { AssetEntry, AssetKind, Rarity } from '../catalog/types';
 import { Link } from './router';
 import './library.css';
 
 /** frames in turntable.webp, see tools/thumbs.mjs */
 const FRAMES = 24;
+const RARITIES = Object.keys(rarityLabel) as Rarity[];
 
 const statusLabel = { wip: 'In Arbeit', review: 'Wartet auf dein Urteil', approved: 'Abgenommen' } as const;
 const styleStatus = { probe: 'Im Test', favorit: 'Favorit', verworfen: 'Verworfen' } as const;
@@ -34,6 +35,11 @@ function Niche({ asset, large }: { asset: AssetEntry; large: boolean }) {
           )}
         </span>
         <span className="plate">
+          {asset.hero && (
+            <span className="tier" aria-hidden>
+              {Array.from({ length: RARITIES.indexOf(asset.hero.rarity) + 1 }, (_, i) => <i key={i} />)}
+            </span>
+          )}
           <strong>{asset.name}</strong>
           <span>
             {asset.hero ? `${rarityLabel[asset.hero.rarity]}er Held` : kindLabel[asset.kind][0]}, {n} {n === 1 ? 'Animation' : 'Animationen'}
@@ -47,14 +53,16 @@ function Niche({ asset, large }: { asset: AssetEntry; large: boolean }) {
 
 export function Library() {
   const [kind, setKind] = useState<AssetKind | 'all'>('all');
+  const [tier, setTier] = useState<Rarity | null>(null);
   const [query, setQuery] = useState('');
   const needle = useDeferredValue(query.trim().toLowerCase());
 
   const kinds = useMemo(() => (Object.keys(kindLabel) as AssetKind[]).map((k) => ({ k, n: assets.filter((a) => a.kind === k).length })).filter((x) => x.n), []);
+  const tiers = useMemo(() => RARITIES.map((r) => ({ r, n: assets.filter((a) => a.hero?.rarity === r).length })).filter((x) => x.n), []);
   const shown = assets.filter(
-    (a) => (kind === 'all' || a.kind === kind) && (!needle || [a.name, a.summary, a.hero?.title ?? '', ...(a.hero?.abilities.map((x) => x.name) ?? []), ...a.tags, styleById(a.style)?.name ?? ''].some((s) => s.toLowerCase().includes(needle))),
+    (a) => (kind === 'all' || a.kind === kind) && (!tier || a.hero?.rarity === tier) && (!needle || [a.name, a.summary, a.hero?.title ?? '', ...(a.hero?.abilities.map((x) => x.name) ?? []), ...a.tags, styleById(a.style)?.name ?? ''].some((s) => s.toLowerCase().includes(needle))),
   );
-  const filtered = kind !== 'all' || !!needle;
+  const filtered = kind !== 'all' || !!tier || !!needle;
   // the newest model gets the big compartment; empty ones complete the last shelf
   const cells = filtered ? shown.length : shown.length + 3;
   const empty = filtered ? 0 : ((4 - (cells % 4)) % 4) || 4;
@@ -77,6 +85,16 @@ export function Library() {
           <Search size={16} aria-hidden />
           <input type="search" placeholder="Name, Stil oder Stichwort" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Modelle suchen" />
         </label>
+        {tiers.length > 1 && (
+          <nav className="tiers" aria-label="Seltenheit">
+            {tiers.map(({ r, n }) => (
+              <button key={r} aria-pressed={tier === r} onClick={() => setTier(tier === r ? null : r)} style={{ '--tier': `var(--${r})` } as CSSProperties}>
+                <i aria-hidden />
+                {rarityLabel[r]} <small>{n}</small>
+              </button>
+            ))}
+          </nav>
+        )}
       </header>
 
       <main>
@@ -94,7 +112,7 @@ export function Library() {
         ) : (
           <p className="nothing">
             Kein Modell passt dazu.{' '}
-            <button className="link" onClick={() => (setQuery(''), setKind('all'))}>
+            <button className="link" onClick={() => (setQuery(''), setKind('all'), setTier(null))}>
               Filter zurücksetzen
             </button>
           </p>

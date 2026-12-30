@@ -49,6 +49,8 @@ async function shoot(id) {
     await s.page.evaluate(async ([id, p]) => {
       const { api } = window;
       await api.load(id);
+      // the picture is cut to the figure anyway: no stepping back for clips that reach far
+      delete api.stage.model.asset.reach;
       api.stage.setCutout(true);
       api.stage.frame({ azimuth: p.azimuth, elevation: p.elevation });
       api.warm(3);

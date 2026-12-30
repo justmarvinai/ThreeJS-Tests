@@ -29,6 +29,8 @@ export class Model {
   readonly depth: number;
   /** what the default camera has to fit, including what clips do */
   readonly frameHeight: number;
+  /** width of a humanoid the camera leaves room for: spread wings of the bind pose do not count */
+  readonly frameWidth: number;
   private actions = new Map<string, AnimationAction>();
   private current: AnimationAction | null = null;
   private skeleton?: SkeletonHelper;
@@ -47,6 +49,7 @@ export class Model {
   private constructor(readonly asset: AssetEntry, scene: Group, animations: AnimationClip[]) {
     [this.width, this.height, this.depth] = asset.stats.size;
     this.frameHeight = asset.frameHeight ?? this.height;
+    this.frameWidth = asset.frameWidth ?? Math.max(this.width, this.depth);
     this.root.add(scene);
     const cache = new Map<Material, Material>();
     scene.traverse((o) => {

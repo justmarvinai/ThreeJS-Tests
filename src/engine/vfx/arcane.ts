@@ -244,13 +244,13 @@ export class Cracks implements Shot {
 }
 
 /** Circle on the ground: two broken rings and between them the eight phases of the moon, or the twelve
- * hours of a church clock. */
+ * hours of a church clock, or fourteen swords that point outwards. */
 export class Sigil implements Shot {
   readonly object = new Group();
   startedAt = -1e3;
   private strength = uniform(0);
   private spin: Mesh[] = [];
-  constructor(color: string, private radius = 1.8, readonly life = 2, marks: 'moon' | 'hours' = 'moon') {
+  constructor(color: string, private radius = 1.8, readonly life = 2, marks: 'moon' | 'hours' | 'swords' = 'moon') {
     const c = uniform(new Color(color));
     const k: N = attribute('tone', 'float');
     const add = (tris: number[][][], tone: number[], y: number) => {
@@ -312,6 +312,16 @@ export class Sigil implements Shot {
         quad(0, 0, 0.0, 0.055, 0.058, 0.022);
         quad(0, 0, 0.075, 0.115, 0.018);
       }
+    }
+    if (marks === 'swords') for (let n = 0; n < 14; n++) {
+      const a = ((n + 0.5) / 14) * Math.PI * 2, W = (x: number, y: number) => { const rr = 0.775 + y; return [Math.cos(a) * rr - Math.sin(a) * x, 0, Math.sin(a) * rr + Math.cos(a) * x]; };
+      const long = n % 2 ? 1 : 0.8;
+      const half = (s: number, f: number) => {
+        tris.push([W(0, -0.045), W(s * 0.020, -0.045), W(0, 0.125 * long)], [W(0, -0.066), W(s * 0.062, -0.052), W(0, -0.048)], [W(0, -0.13), W(s * 0.010, -0.125), W(0, -0.066)]);
+        tone.push(f, f, f * 0.8);
+      };
+      half(1, 1);
+      half(-1, 0.72);
     }
     add(tris, tone, 0.036);
     this.object.visible = false;

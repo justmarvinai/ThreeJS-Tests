@@ -19,7 +19,13 @@
     { "name": "Grünspan", "hex": "#4d8578" },
     { "name": "Bronze", "hex": "#a06f3f" },
     { "name": "Pergament", "hex": "#c0b08c" },
-    { "name": "Eisen", "hex": "#474544" }
+    { "name": "Eisen", "hex": "#474544" },
+    { "name": "Stroh", "hex": "#c9a24f" },
+    { "name": "Tanne", "hex": "#3f5a35" },
+    { "name": "Tiefsee", "hex": "#1f5268" },
+    { "name": "Koralle", "hex": "#d9573f" },
+    { "name": "Elfenbein", "hex": "#bbb3a2" },
+    { "name": "Karmesin", "hex": "#87222d" }
   ],
   "rules": [
     "Jede Fläche ist flach schattiert und variiert leicht in der Helligkeit.",
@@ -27,7 +33,9 @@
     "Keine Bildtexturen: Farbe sitzt in den Vertices, feine Körnung kommt aus dem Shader.",
     "Große ruhige Flächen, dazu viele echte Einzelteile: Platten, Nieten, Riemen, Säume.",
     "Proportionen kommen immer aus dem Bild. Menschen sind heldenhaft und kräftig, nicht niedlich.",
-    "Pro Modell eine Leitfarbe, ein Kontrast dazu und eine leuchtende Akzentfarbe.",
+    "Pro Modell eine Leitfarbe, ein Kontrast dazu und ab Ungewöhnlich eine leuchtende Akzentfarbe.",
+    "Stoff bekommt seine Farbe je Falte, durchgehend vom Bund bis zum Saum. Abwechselnd helle und dunkle Kacheln sehen nach Schachbrett aus.",
+    "Seltenheit sieht man ohne Beschriftung: Material, Gold, Leuchten, Größe und Zahl der Besonderheiten steigen mit jeder Stufe.",
     "Auch Effekte sind Low-Poly: Staub als Brocken, Funken als Splitter, Druckwellen und Klingen aus Licht mit Ecken."
   ]
 }

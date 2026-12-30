@@ -315,7 +315,7 @@ export class Stage {
   private fitDistance(zoom = 1) {
     const m = this.model;
     const h = (m?.frameHeight ?? 2) * 1.12;
-    const w = (m?.asset.rig === 'humanoid' ? Math.max(m.width, m.depth) : Math.hypot(m?.width ?? 1, m?.depth ?? 1)) * 1.12;
+    const w = (m?.asset.rig === 'humanoid' ? m.frameWidth : Math.hypot(m?.width ?? 1, m?.depth ?? 1)) * 1.12;
     const { clientWidth: W, clientHeight: H } = this.canvas;
     const freeW = Math.max(W - this.inset.right, 100) / W, freeH = Math.max(H - this.inset.bottom - this.inset.top, 100) / H;
     const t = Math.tan(MathUtils.degToRad(this.camera.fov / 2));

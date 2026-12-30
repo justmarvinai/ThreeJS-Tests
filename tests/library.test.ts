@@ -92,7 +92,12 @@ describe.each(ids)('asset %s', (id) => {
       expect(a.name && a.text).toBeTruthy();
       expect(clips.has(a.clip), `clip ${a.clip}`).toBe(true);
     }
-    if (meta.hero.rarity === 'legendary') expect(meta.hero.abilities).toHaveLength(4);
+    // basic attack included; the first ability is the basic attack and has no cooldown
+    const [least, most] = { common: [2, 2], uncommon: [2, 2], rare: [3, 3], epic: [3, 4], legendary: [4, 4] }[meta.hero.rarity];
+    expect(meta.hero.abilities.length).toBeGreaterThanOrEqual(least);
+    expect(meta.hero.abilities.length).toBeLessThanOrEqual(most);
+    expect(meta.hero.abilities[0].cooldown).toBeUndefined();
+    for (const a of meta.hero.abilities.slice(1)) expect(a.cooldown, a.name).toBeGreaterThan(1);
   });
 
   it('uses only materials the engine knows', () => {

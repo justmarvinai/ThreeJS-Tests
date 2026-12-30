@@ -87,20 +87,20 @@
 
 .hero-beside { position: absolute; left: 14px; top: 76px; width: 258px; max-height: calc(100% - 200px); overflow-y: auto; scrollbar-width: thin; border-radius: 14px; background: var(--panel); backdrop-filter: blur(18px); padding: 14px; }
 .hero-inside { display: none; }
-.hero { --rare: var(--board-light); display: grid; gap: 12px; }
-.hero.uncommon { --rare: #4f9a63; }
-.hero.rare { --rare: #4a86d8; }
-.hero.epic { --rare: #9a5fd6; }
-.hero.legendary { --rare: var(--brass); }
+.hero { --tier: var(--common); display: grid; gap: 12px; }
+.hero.uncommon { --tier: var(--uncommon); }
+.hero.rare { --tier: var(--rare); }
+.hero.epic { --tier: var(--epic); }
+.hero.legendary { --tier: var(--legendary); }
 .hero h2 { font: 660 19px/1.2 var(--display); }
 .hero header p { font-size: 13px; color: var(--text-soft); margin-top: 3px; }
-.hero header b { font-weight: 600; color: color-mix(in oklab, var(--rare), white 22%); }
+.hero header b { font-weight: 600; color: color-mix(in oklab, var(--tier), white 22%); }
 .hero ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .hero button { width: 100%; display: flex; align-items: center; gap: 11px; padding: 7px; border-radius: 10px; text-align: left; transition: background 0.15s; }
 .hero button:hover { background: rgb(228 237 234 / 0.1); }
 .hero button[aria-pressed='true'] { background: rgb(228 237 234 / 0.14); }
-.hero i { flex: none; display: grid; place-items: center; width: 38px; height: 38px; font: 650 15px/1 var(--display); font-style: normal; clip-path: polygon(50% 0, 100% 27%, 100% 73%, 50% 100%, 0 73%, 0 27%); background: color-mix(in oklab, var(--rare), #101a1e 62%); color: color-mix(in oklab, var(--rare), white 30%); }
-.hero button[aria-pressed='true'] i { background: var(--rare); color: var(--ink); }
+.hero i { flex: none; display: grid; place-items: center; width: 38px; height: 38px; font: 650 15px/1 var(--display); font-style: normal; clip-path: polygon(50% 0, 100% 27%, 100% 73%, 50% 100%, 0 73%, 0 27%); background: color-mix(in oklab, var(--tier), #101a1e 62%); color: color-mix(in oklab, var(--tier), white 30%); }
+.hero button[aria-pressed='true'] i { background: var(--tier); color: var(--ink); }
 .hero button span { display: grid; line-height: 1.25; min-width: 0; }
 .hero strong { font: 580 15px/1.25 var(--display); }
 .hero small { font-size: 12px; color: var(--text-soft); }

@@ -6,6 +6,12 @@
   --text: #e4edea;
   --text-soft: #a3b7b6;
   --brass: #d9ad58;
+  /* the five rarities: iron, moss, sapphire, amethyst, gold */
+  --common: #98a5a4;
+  --uncommon: #5bab6e;
+  --rare: #4f8fe6;
+  --epic: #a867e8;
+  --legendary: #e8b04a;
   --brass-light: #f2d490;
   --ink: #2c2110;
   --panel: rgb(20 32 36 / 0.82);
