@@ -39,7 +39,7 @@
     { "type": "motes", "color": "#b9c6ff", "count": 52, "radius": 2, "height": 3, "size": 0.03 },
     { "type": "sparkle", "at": "Halo", "color": "#cfe6ff", "count": 9, "box": [1.4, 1.2, 0.5], "size": 0.1 },
     { "type": "light", "at": "Core", "color": "#79c4ff", "intensity": 0.6, "distance": 3, "flicker": 0.06, "offset": [0, 0, 0.35] },
-    { "type": "light", "at": "Halo", "color": "#8c6cff", "intensity": 3.2, "distance": 4.5, "flicker": 0.04, "offset": [0, 0.2, -0.3] }
+    { "type": "light", "at": "Halo", "color": "#8c6cff", "intensity": 1.9, "distance": 4.5, "flicker": 0.04, "offset": [0, 0, 0] }
   ],
   "events": {
     "Walk": [
@@ -71,7 +71,7 @@
       { "fx": "crescent", "t": 1.21, "at": [0, 1.12, 0.95], "color": "#79c4ff", "size": 1.5, "speed": 6.8, "life": 0.75, "tilt": -8 },
       { "fx": "crescent", "t": 1.26, "at": [0, 1.16, 0.8], "color": "#8c6cff", "size": 1.15, "speed": 5.6, "life": 0.7, "tilt": 14 },
       { "fx": "burst", "t": 1.21, "at": [0, 1.1, 1.1], "color": "#79c4ff", "count": 60, "speed": 4.4, "size": 0.045, "gravity": 2.5, "life": 0.8, "up": 0.3 },
-      { "fx": "flash", "t": 1.21, "at": [0, 1.2, 1.2], "color": "#79c4ff", "intensity": 11, "distance": 6, "life": 0.4 },
+      { "fx": "flash", "t": 1.21, "at": [0, 1, 2.1], "color": "#cfe6ff", "intensity": 7, "distance": 6, "life": 0.35 },
       { "fx": "shake", "t": 1.21, "amount": 0.038 }
     ],
     "ShardVolley": [
