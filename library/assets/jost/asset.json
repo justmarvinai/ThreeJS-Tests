@@ -1,0 +1,915 @@
+{
+  "name": "Jost",
+  "kind": "character",
+  "style": "facetten",
+  "status": "review",
+  "added": "2026-12-30T10:00",
+  "summary": "Als der Krieg kam, nahm Jost der Vogelscheuche den Sack vom Kopf und zog ihn selbst über. Niemand soll sehen, dass er Angst hat. Mitgenommen hat er, was da war: eine Mistgabel, einen Fassdeckel und die Schulterplatte eines gefallenen Kestrel Guards.",
+  "tags": [
+    "Held",
+    "Gewöhnlich",
+    "Mistgabel",
+    "Schild",
+    "Stroh",
+    "Bauer"
+  ],
+  "niche": "#7b8a86",
+  "light": "arena",
+  "defaultClip": "Idle",
+  "rig": "humanoid",
+  "after": {
+    "Death": "hold"
+  },
+  "clipNotes": {
+    "Idle": "Die Augen sind überall, nur nicht vorn",
+    "Walk": "Die Forke ist sein Wanderstab",
+    "Charge": "Kopf runter, Deckel hoch, losrennen",
+    "Retreat": "Trippelt rückwärts hinter seinen Deckel",
+    "ForkThrust": "Fähigkeit 1: Forkenstoß",
+    "EarthToss": "Fähigkeit 2: Aufgegabelt",
+    "Hit": "Der Hut rutscht ihm über die Augen",
+    "Victory": "Er kann es selbst nicht glauben",
+    "Death": "Fällt um wie eine Vogelscheuche, der Hut rollt weiter"
+  },
+  "hero": {
+    "title": "Der Scheuchenmann",
+    "rarity": "common",
+    "faction": "Freies Landvolk",
+    "role": "Verteidigung",
+    "abilities": [
+      {
+        "clip": "ForkThrust",
+        "name": "Forkenstoß",
+        "text": "Sticht hinter dem Deckel hervor zweimal zu. Ist Josts Leben unter der Hälfte, trifft der zweite Stoß härter: Angst macht schnell."
+      },
+      {
+        "clip": "EarthToss",
+        "name": "Aufgegabelt",
+        "cooldown": 3,
+        "text": "Hebelt einen Brocken Acker aus dem Boden und schleudert ihn dem Gegner ins Gesicht. Der sieht zwei Runden lang schlecht und trifft seltener."
+      }
+    ]
+  },
+  "frameHeight": 2.25,
+  "plinth": 1.2,
+  "reach": {
+    "ForkThrust": 2.9,
+    "EarthToss": 3.3,
+    "Death": 2.7,
+    "Victory": 3.15
+  },
+  "portrait": {
+    "clip": "Idle",
+    "t": 0.6,
+    "azimuth": 22,
+    "elevation": 4
+  },
+  "views": [
+    {
+      "name": "Sackmaske",
+      "target": [
+        0,
+        1.66,
+        0.06
+      ],
+      "distance": 1.15,
+      "azimuth": 14,
+      "elevation": 0
+    },
+    {
+      "name": "Fassdeckel",
+      "target": [
+        0.33,
+        0.98,
+        0.42
+      ],
+      "distance": 1.6,
+      "azimuth": 26,
+      "elevation": 4
+    },
+    {
+      "name": "Mistgabel",
+      "target": [
+        -0.48,
+        1.62,
+        0.2
+      ],
+      "distance": 1.35,
+      "azimuth": -22,
+      "elevation": 4
+    },
+    {
+      "name": "Ritterplatte",
+      "target": [
+        -0.3,
+        1.5,
+        0
+      ],
+      "distance": 1.4,
+      "azimuth": -58,
+      "elevation": 12
+    },
+    {
+      "name": "Stiefel",
+      "target": [
+        0,
+        0.28,
+        0.05
+      ],
+      "distance": 1.6,
+      "azimuth": 28,
+      "elevation": 12
+    },
+    {
+      "name": "Rücken",
+      "target": [
+        0,
+        1.15,
+        0
+      ],
+      "distance": 3.0,
+      "azimuth": 166,
+      "elevation": 8
+    }
+  ],
+  "vfx": [
+    {
+      "type": "motes",
+      "color": "#cdbb94",
+      "count": 26,
+      "radius": 1.6,
+      "height": 2.2,
+      "size": 0.018
+    }
+  ],
+  "events": {
+    "Idle": [
+      {
+        "fx": "straw",
+        "t": 3.14,
+        "at": [
+          0,
+          1.48,
+          0.16
+        ],
+        "color": "#c9a75a",
+        "count": 2,
+        "speed": 0.5,
+        "size": 0.12,
+        "life": 1.6,
+        "up": 0.1
+      }
+    ],
+    "Walk": [
+      {
+        "fx": "dust",
+        "t": 0.03,
+        "at": "LeftToeBase",
+        "color": "#8a8072",
+        "count": 6,
+        "size": 0.15,
+        "radius": 0.28
+      },
+      {
+        "fx": "dust",
+        "t": 0.05,
+        "at": [
+          -0.5,
+          0,
+          0.44
+        ],
+        "color": "#8a8072",
+        "count": 3,
+        "size": 0.09,
+        "radius": 0.14
+      },
+      {
+        "fx": "dust",
+        "t": 0.63,
+        "at": "RightToeBase",
+        "color": "#8a8072",
+        "count": 6,
+        "size": 0.15,
+        "radius": 0.28
+      }
+    ],
+    "Charge": [
+      {
+        "fx": "dust",
+        "t": 0.03,
+        "at": "LeftToeBase",
+        "color": "#8a8072",
+        "count": 8,
+        "size": 0.2,
+        "radius": 0.4
+      },
+      {
+        "fx": "shake",
+        "t": 0.03,
+        "amount": 0.004
+      },
+      {
+        "fx": "straw",
+        "t": 0.12,
+        "at": "Neck",
+        "color": "#c9a75a",
+        "count": 2,
+        "speed": 1.2,
+        "size": 0.12,
+        "life": 1.6,
+        "up": 0.6
+      },
+      {
+        "fx": "dust",
+        "t": 0.33,
+        "at": "RightToeBase",
+        "color": "#8a8072",
+        "count": 8,
+        "size": 0.2,
+        "radius": 0.4
+      },
+      {
+        "fx": "shake",
+        "t": 0.33,
+        "amount": 0.004
+      },
+      {
+        "fx": "straw",
+        "t": 0.42,
+        "at": "Neck",
+        "color": "#c9a75a",
+        "count": 2,
+        "speed": 1.2,
+        "size": 0.12,
+        "life": 1.6,
+        "up": 0.6
+      }
+    ],
+    "Retreat": [
+      {
+        "fx": "dust",
+        "t": 0.2,
+        "at": "RightToeBase",
+        "color": "#8a8072",
+        "count": 5,
+        "size": 0.15,
+        "radius": 0.3
+      },
+      {
+        "fx": "dust",
+        "t": 0.4,
+        "at": "LeftToeBase",
+        "color": "#8a8072",
+        "count": 5,
+        "size": 0.15,
+        "radius": 0.3
+      },
+      {
+        "fx": "dust",
+        "t": 0.6,
+        "at": "RightToeBase",
+        "color": "#8a8072",
+        "count": 5,
+        "size": 0.15,
+        "radius": 0.3
+      },
+      {
+        "fx": "dust",
+        "t": 0.8,
+        "at": "LeftToeBase",
+        "color": "#8a8072",
+        "count": 5,
+        "size": 0.15,
+        "radius": 0.3
+      },
+      {
+        "fx": "dust",
+        "t": 1.12,
+        "at": [
+          0,
+          0,
+          -0.1
+        ],
+        "color": "#8a8072",
+        "count": 9,
+        "size": 0.2,
+        "radius": 0.45
+      },
+      {
+        "fx": "straw",
+        "t": 1.12,
+        "at": "Neck",
+        "color": "#c9a75a",
+        "count": 3,
+        "speed": 1.2,
+        "size": 0.12,
+        "life": 1.6,
+        "up": 0.6
+      }
+    ],
+    "ForkThrust": [
+      {
+        "fx": "dust",
+        "t": 0.41,
+        "at": "LeftToeBase",
+        "color": "#8a8072",
+        "count": 6,
+        "size": 0.16,
+        "radius": 0.3
+      },
+      {
+        "fx": "debris",
+        "t": 0.46,
+        "at": "WeaponTip",
+        "color": "#7d7468",
+        "count": 5,
+        "speed": 1.8,
+        "size": 0.03
+      },
+      {
+        "fx": "straw",
+        "t": 0.47,
+        "at": "Neck",
+        "color": "#c9a75a",
+        "count": 2,
+        "speed": 1.2,
+        "size": 0.12,
+        "life": 1.6,
+        "up": 0.6
+      },
+      {
+        "fx": "dust",
+        "t": 1.03,
+        "at": "RightToeBase",
+        "color": "#8a8072",
+        "count": 12,
+        "size": 0.24,
+        "radius": 0.5
+      },
+      {
+        "fx": "shake",
+        "t": 1.04,
+        "amount": 0.014
+      },
+      {
+        "fx": "debris",
+        "t": 1.05,
+        "at": "WeaponTip",
+        "color": "#7d7468",
+        "count": 9,
+        "speed": 2.6,
+        "size": 0.04
+      },
+      {
+        "fx": "straw",
+        "t": 1.05,
+        "at": "Neck",
+        "color": "#c9a75a",
+        "count": 4,
+        "speed": 1.2,
+        "size": 0.12,
+        "life": 1.6,
+        "up": 0.6
+      }
+    ],
+    "EarthToss": [
+      {
+        "fx": "debris",
+        "t": 0.54,
+        "at": [
+          -0.06,
+          0.05,
+          1.3
+        ],
+        "color": "#4a3626",
+        "count": 14,
+        "speed": 1.8,
+        "size": 0.035
+      },
+      {
+        "fx": "dust",
+        "t": 0.54,
+        "at": [
+          -0.06,
+          0.05,
+          1.3
+        ],
+        "color": "#6d5a45",
+        "count": 8,
+        "size": 0.15,
+        "radius": 0.4
+      },
+      {
+        "fx": "shake",
+        "t": 0.54,
+        "amount": 0.016
+      },
+      {
+        "fx": "debris",
+        "t": 0.7,
+        "at": [
+          -0.06,
+          0.05,
+          1.3
+        ],
+        "color": "#4a3626",
+        "count": 5,
+        "speed": 1.0,
+        "size": 0.03
+      },
+      {
+        "fx": "debris",
+        "t": 0.88,
+        "at": [
+          -0.06,
+          0.05,
+          1.3
+        ],
+        "color": "#4a3626",
+        "count": 10,
+        "speed": 2.2,
+        "size": 0.065
+      },
+      {
+        "fx": "debris",
+        "t": 0.9,
+        "at": [
+          -0.06,
+          0.05,
+          1.3
+        ],
+        "color": "#4a3626",
+        "count": 20,
+        "speed": 2.6,
+        "size": 0.045
+      },
+      {
+        "fx": "straw",
+        "t": 0.9,
+        "at": [
+          -0.06,
+          0.05,
+          1.3
+        ],
+        "color": "#7f9142",
+        "count": 14,
+        "speed": 2.4,
+        "size": 0.11,
+        "life": 1.3,
+        "up": 0.8
+      },
+      {
+        "fx": "dust",
+        "t": 0.9,
+        "at": [
+          -0.06,
+          0.05,
+          1.3
+        ],
+        "color": "#6d5a45",
+        "count": 13,
+        "size": 0.21,
+        "radius": 0.7
+      },
+      {
+        "fx": "shake",
+        "t": 0.9,
+        "amount": 0.02
+      },
+      {
+        "fx": "debris",
+        "t": 1.12,
+        "at": "Clod",
+        "color": "#6b523b",
+        "count": 5,
+        "speed": 0.8,
+        "size": 0.035
+      },
+      {
+        "fx": "debris",
+        "t": 1.26,
+        "at": "Clod",
+        "color": "#6b523b",
+        "count": 9,
+        "speed": 1.4,
+        "size": 0.04
+      },
+      {
+        "fx": "straw",
+        "t": 1.27,
+        "at": "Neck",
+        "color": "#c9a75a",
+        "count": 4,
+        "speed": 1.2,
+        "size": 0.12,
+        "life": 1.6,
+        "up": 0.6
+      },
+      {
+        "fx": "debris",
+        "t": 1.38,
+        "at": "Clod",
+        "color": "#4a3626",
+        "count": 4,
+        "speed": 0.7,
+        "size": 0.035
+      },
+      {
+        "fx": "debris",
+        "t": 1.5,
+        "at": "Clod",
+        "color": "#4a3626",
+        "count": 4,
+        "speed": 0.7,
+        "size": 0.035
+      },
+      {
+        "fx": "debris",
+        "t": 1.66,
+        "at": [
+          0,
+          1.5,
+          3.0
+        ],
+        "color": "#4a3626",
+        "count": 18,
+        "speed": 3.4,
+        "size": 0.1
+      },
+      {
+        "fx": "debris",
+        "t": 1.66,
+        "at": [
+          0,
+          1.5,
+          3.0
+        ],
+        "color": "#4a3626",
+        "count": 26,
+        "speed": 3.6,
+        "size": 0.055
+      },
+      {
+        "fx": "straw",
+        "t": 1.66,
+        "at": [
+          0,
+          1.5,
+          3.0
+        ],
+        "color": "#7f9142",
+        "count": 20,
+        "speed": 3.2,
+        "size": 0.13,
+        "life": 1.6,
+        "up": 0.4
+      },
+      {
+        "fx": "straw",
+        "t": 1.66,
+        "at": [
+          0,
+          1.5,
+          3.0
+        ],
+        "color": "#8d7352",
+        "count": 12,
+        "speed": 2.6,
+        "size": 0.12,
+        "life": 1.6,
+        "up": 0.4
+      },
+      {
+        "fx": "debris",
+        "t": 1.68,
+        "at": [
+          0,
+          1.5,
+          3.0
+        ],
+        "color": "#6b523b",
+        "count": 18,
+        "speed": 2.6,
+        "size": 0.05
+      },
+      {
+        "fx": "puff",
+        "t": 1.66,
+        "at": [
+          0,
+          1.5,
+          3.0
+        ],
+        "to": [
+          0,
+          1.65,
+          3.5
+        ],
+        "color": "#7a6248",
+        "count": 20,
+        "size": 0.15,
+        "spread": 0.6,
+        "life": 1.1
+      },
+      {
+        "fx": "dust",
+        "t": 1.72,
+        "at": [
+          0,
+          0,
+          3.1
+        ],
+        "color": "#6d5a45",
+        "count": 8,
+        "size": 0.16,
+        "radius": 0.5
+      },
+      {
+        "fx": "shake",
+        "t": 1.66,
+        "amount": 0.028
+      },
+      {
+        "fx": "dust",
+        "t": 2.3,
+        "at": [
+          -0.46,
+          0,
+          0.28
+        ],
+        "color": "#8a8072",
+        "count": 4,
+        "size": 0.12,
+        "radius": 0.2
+      }
+    ],
+    "Hit": [
+      {
+        "fx": "debris",
+        "t": 0.04,
+        "at": [
+          0.3,
+          1.1,
+          0.5
+        ],
+        "color": "#8c7356",
+        "count": 7,
+        "speed": 2.4,
+        "size": 0.045
+      },
+      {
+        "fx": "straw",
+        "t": 0.05,
+        "at": [
+          0.05,
+          1.5,
+          0.15
+        ],
+        "color": "#c9a75a",
+        "count": 16,
+        "speed": 2.2,
+        "size": 0.12,
+        "life": 1.6,
+        "up": 0.5
+      },
+      {
+        "fx": "shake",
+        "t": 0.04,
+        "amount": 0.016
+      },
+      {
+        "fx": "dust",
+        "t": 0.19,
+        "at": "RightToeBase",
+        "color": "#8a8072",
+        "count": 7,
+        "size": 0.18,
+        "radius": 0.34
+      },
+      {
+        "fx": "straw",
+        "t": 0.8,
+        "at": "Head",
+        "color": "#c9a75a",
+        "count": 3,
+        "speed": 1.2,
+        "size": 0.12,
+        "life": 1.6,
+        "up": 0.6
+      }
+    ],
+    "Victory": [
+      {
+        "fx": "straw",
+        "t": 1.02,
+        "at": "Head",
+        "color": "#c9a75a",
+        "count": 4,
+        "speed": 1.2,
+        "size": 0.12,
+        "life": 1.6,
+        "up": 0.6
+      },
+      {
+        "fx": "dust",
+        "t": 1.26,
+        "at": [
+          0,
+          0,
+          0
+        ],
+        "color": "#8a8072",
+        "count": 9,
+        "size": 0.2,
+        "radius": 0.5
+      },
+      {
+        "fx": "shake",
+        "t": 1.26,
+        "amount": 0.006
+      },
+      {
+        "fx": "straw",
+        "t": 1.27,
+        "at": "Neck",
+        "color": "#c9a75a",
+        "count": 5,
+        "speed": 1.2,
+        "size": 0.12,
+        "life": 1.6,
+        "up": 0.6
+      },
+      {
+        "fx": "dust",
+        "t": 1.7,
+        "at": [
+          0,
+          0,
+          0
+        ],
+        "color": "#8a8072",
+        "count": 11,
+        "size": 0.22,
+        "radius": 0.55
+      },
+      {
+        "fx": "shake",
+        "t": 1.7,
+        "amount": 0.008
+      },
+      {
+        "fx": "straw",
+        "t": 1.71,
+        "at": "Neck",
+        "color": "#c9a75a",
+        "count": 7,
+        "speed": 1.2,
+        "size": 0.12,
+        "life": 1.6,
+        "up": 0.6
+      },
+      {
+        "fx": "straw",
+        "t": 2.6,
+        "at": "Head",
+        "color": "#c9a75a",
+        "count": 4,
+        "speed": 1.2,
+        "size": 0.12,
+        "life": 1.6,
+        "up": 0.6
+      },
+      {
+        "fx": "dust",
+        "t": 3.12,
+        "at": [
+          -0.46,
+          0,
+          0.28
+        ],
+        "color": "#8a8072",
+        "count": 4,
+        "size": 0.12,
+        "radius": 0.2
+      }
+    ],
+    "Death": [
+      {
+        "fx": "straw",
+        "t": 0.05,
+        "at": [
+          0,
+          1.35,
+          0.2
+        ],
+        "color": "#c9a75a",
+        "count": 24,
+        "speed": 2.6,
+        "size": 0.12,
+        "life": 1.8,
+        "up": 0.5
+      },
+      {
+        "fx": "shake",
+        "t": 0.05,
+        "amount": 0.016
+      },
+      {
+        "fx": "straw",
+        "t": 0.5,
+        "at": [
+          0,
+          1.25,
+          0.2
+        ],
+        "color": "#c9a75a",
+        "count": 8,
+        "speed": 0.8,
+        "size": 0.12,
+        "life": 1.5,
+        "up": 0.1
+      },
+      {
+        "fx": "dust",
+        "t": 1.26,
+        "at": [
+          0,
+          0,
+          -0.45
+        ],
+        "color": "#8a8072",
+        "count": 10,
+        "size": 0.22,
+        "radius": 0.45
+      },
+      {
+        "fx": "dust",
+        "t": 1.44,
+        "at": [
+          0,
+          0,
+          -0.9
+        ],
+        "color": "#8a8072",
+        "count": 22,
+        "size": 0.32,
+        "radius": 0.9
+      },
+      {
+        "fx": "straw",
+        "t": 1.44,
+        "at": [
+          0,
+          0.25,
+          -0.9
+        ],
+        "color": "#c9a75a",
+        "count": 46,
+        "speed": 3.4,
+        "size": 0.15,
+        "life": 2.3,
+        "up": 0.7
+      },
+      {
+        "fx": "shake",
+        "t": 1.44,
+        "amount": 0.024
+      },
+      {
+        "fx": "dust",
+        "t": 1.55,
+        "at": [
+          -1.3,
+          0,
+          0.4
+        ],
+        "color": "#8a8072",
+        "count": 8,
+        "size": 0.18,
+        "radius": 0.5
+      },
+      {
+        "fx": "dust",
+        "t": 1.53,
+        "at": "Hat",
+        "color": "#8a8072",
+        "count": 4,
+        "size": 0.12,
+        "radius": 0.2
+      },
+      {
+        "fx": "dust",
+        "t": 2.82,
+        "at": [
+          0.92,
+          0,
+          0.62
+        ],
+        "color": "#8a8072",
+        "count": 6,
+        "size": 0.12,
+        "radius": 0.62
+      }
+    ]
+  }
+}
