@@ -4,7 +4,8 @@ A pose is a dictionary of channels (hips, feet, fist, blade, gaze ...), a clip i
 keys per channel. The weapon leads: `at` and `blade` say where the right fist is and where the
 weapon points, the arms follow. Works for swords (left hand behind the right one, gap < 0) and
 for polearms (left hand further up the shaft, gap > 0; `slide` lets the shaft run through the
-right fist). A free left hand is placed by `lh`, `lfin`, `lpalm`.
+right fist). A free left hand is placed by `lh`, `lfin`, `lpalm`. With `own` it grips the bone
+"Offhand" (if the rig has one) and leads it exactly like the weapon: a shield, a bow, a second sword.
 
 Built from what the Kestrel Guard taught us; see `library/assets/nocthar/build.py` for its use.
 All positions in metres, angles in degrees, everything relative to the rest pose.
@@ -40,6 +41,8 @@ CHANNELS = dict(
     polr=(-0.8, 0.55, -0.5), poll=(0.8, 0.45, -0.6),  # where the elbows point
     lh=(0.4, -0.2, 0), lfin=(0, -40), lpalm=(-90, 0), lhand=(0, 0),  # free left hand: palm, fingers, palm faces, (claw, fist)
     rh=(-0.4, -0.2, 0), rfin=(0, -40), rpalm=(90, 0), rhand=(0, 0),  # the right one once it let go
+    own=0,                          # 1 = the left hand grips a thing of its own (bone "Offhand": shield, bow, second blade)
+    lat=(0.4, -0.3, 0.1), lblade=(0, 90), ledge=0, lworld=0,  # like at, blade, edge, world, for that thing
 )
 
 
@@ -92,9 +95,14 @@ def blend_pose(a, b, k):
     return {c: g(a[c], b[c]) for c in a}
 
 
-def gait(ph, keys):
+# foot paths over one cycle: (phase, y, z, pitch). Step length and lift belong to the character
+WALK = [(0.0, -0.36, 0.0, -16), (0.10, -0.26, 0.0, 0), (0.46, 0.12, 0.0, 6), (0.60, 0.28, 0.0, 34), (0.70, 0.24, 0.09, 46), (0.83, -0.07, 0.13, 14), (0.94, -0.36, 0.07, -15)]
+RUN = [(0.0, -0.40, 0.0, -6), (0.08, -0.24, 0.0, 2), (0.22, 0.12, 0.0, 12), (0.36, 0.42, 0.0, 42), (0.44, 0.54, 0.06, 64), (0.56, 0.46, 0.20, 80), (0.69, 0.04, 0.25, 58), (0.82, -0.42, 0.27, 18), (0.92, -0.58, 0.16, -8)]
+
+
+def gait(ph, keys, stride=1.0, lift=1.0):
     """Foot path over one cycle: keys (phase, y, z, pitch)."""
-    return flow(ph % 1, [(k[0], k[1:]) for k in keys], 1)
+    return flow(ph % 1, [(k[0], (k[1] * stride, k[2] * lift, k[3])) for k in keys], 1)
 
 
 class Fighter:
@@ -227,11 +235,24 @@ class Fighter:
             self.grasp(q, "Left", 1, want, b, c["poll"], knuckles[1])
             self.fingers(q, "Left", "grip")
             off_l = (self.palm(q, "Left", 1) - want).length if both > 0.99 else 0
+        own = clamp(c.get("own", 0), 0, 1)
         if both < 1:
             self.place(p, "Left", 1, self.pelvis + V(c["hips"]) + V(c["lh"]), aim(*c["lfin"]), aim(*c["lpalm"]), c["poll"])
             self.hand_shape(p, "Left", *c["lhand"])
         if both > 0:
             self._mix(p, q, "Left", both)
+        if own > 0:
+            q = p.copy()
+            lb = aim(*c["lblade"])
+            want = self.pelvis + V(c["hips"]) * (1 - c["lworld"]) + V(c["lat"])
+            self.shoulder(q, "Left", 1, want)
+            self.grasp(q, "Left", 1, want, lb, c["poll"], knuckles[1])
+            self.fingers(q, "Left", "grip")
+            off_l = (self.palm(q, "Left", 1) - want).length if own > 0.99 else 0
+            self._mix(p, q, "Left", own)
+            if "Offhand" in p.rig.head:
+                qo = (frame_of(lb, edge_dir(*c["lblade"], c["ledge"])) @ frame_of((0, -1, 0), self.arm).transposed()).to_quaternion()
+                p.q["Offhand"] = Quaternion().slerp(p.world("LeftHand")[0]["LeftHand"].inverted() @ qo, own)
         # the grip is round: the weapon turns in the fists until the edge is right
         q = (frame_of(b, edge) @ frame_of((0, -1, 0), mir(self.arm, -1)).transposed()).to_quaternion()
         G, H = p.world("Weapon")
@@ -286,18 +307,19 @@ class Fighter:
         return p
 
     # -- clips --------------------------------------------------------------
-    def lead_with_edge(self, score, calm=150, fast=420):
+    def lead_with_edge(self, score, calm=150, fast=420, blade="blade", edge="edge", one_edge=None):
         """While the blade is quick its edge follows the swing; in between it turns over smoothly
-        and it ends as it began."""
+        and it ends as it began. For the thing in the left hand: blade="lblade", edge="ledge"."""
+        one_edge = self.one_edge if one_edge is None else one_edge
         dt = 1 / 120
         n = int(round(score.length / dt)) + 1
         cs = [score.at(i * dt) for i in range(n)]
-        face = [(c["blade"][0] + c["root"][3], c["blade"][1]) for c in cs]
+        face = [(c[blade][0] + c["root"][3], c[blade][1]) for c in cs]
         speed, want = [], []
         for i in range(n):
             v = (aim(*face[min(i + 1, n - 1)]) - aim(*face[max(i - 1, 0)])) / (2 * dt)
             speed.append(math.degrees(v.length))
-            want.append(edge_of(face[i], v, cs[i]["edge"] if self.one_edge else None) if v.length > 0.1 else 0)
+            want.append(edge_of(face[i], v, cs[i][edge] if one_edge else None) if v.length > 0.1 else 0)
         # quick stretches: (first index, last index); short lulls inside a swing do not count
         runs = []
         for i, v in enumerate(speed):
@@ -306,8 +328,8 @@ class Fighter:
                     runs[-1][1] = i
                 else:
                     runs.append([i, i])
-        out = [c["edge"] for c in cs]
-        full = 360 if self.one_edge else 180
+        out = [c[edge] for c in cs]
+        full = 360 if one_edge else 180
         keys = [(0, out[0])]
         for a, b in runs:
             if b - a < 3:
@@ -354,7 +376,8 @@ class Fighter:
             last = None
             for i, o in enumerate(seen):
                 c = pose_at(times[i])
-                b, f = o.get(sd, (aim(*c["blade"]) if "axis" not in c else V(c["axis"][0]).normalized(), None))
+                mine = "lblade" if sd == "Left" and c.get("own", 0) > 0.5 else "blade"
+                b, f = o.get(sd, (aim(*c[mine]) if "axis" not in c else V(c["axis"][0]).normalized(), None))
                 if u is None:
                     u = b.orthogonal().normalized()
                 else:
@@ -396,16 +419,73 @@ class Fighter:
             self.perform(p, dict(pose_at(t), knuckles=fists(t)), t)
         return Clip(name, length, f, loop=loop, **kw)
 
-    def scored(self, name, score, follow=True, extra=None, **kw):
-        """Clip from a score. follow: the edge leads every swing. extra(c, t) -> channels."""
+    def scored(self, name, score, follow=True, extra=None, follow_left=False, **kw):
+        """Clip from a score. follow: the edge leads every swing, follow_left: that of the second
+        blade too. extra(c, t) -> channels."""
         edge = self.lead_with_edge(score) if follow else None
+        ledge = self.lead_with_edge(score, blade="lblade", edge="ledge", one_edge=False) if follow_left else None
 
         def pose_at(t):
             c = score.at(t)
             if edge:
                 c["edge"] = edge(t)
+            if ledge:
+                c["ledge"] = ledge(t)
             return extra(c, t) if extra else c
         return self.clip(name, score.length, pose_at, **kw)
+
+    # -- small helpers for `dress` ---------------------------------------------
+    @staticmethod
+    def thigh(p, sd):
+        """How far a thigh is swung: degrees forward, degrees outward."""
+        s = 1 if sd == "Left" else -1
+        d = p.q[f"{sd}UpLeg"] @ V((0, 0, -1))
+        return math.degrees(math.atan2(-d.y, max(-d.z, 0.2))), math.degrees(math.atan2(d.x * s, max(-d.z, 0.35)))
+
+    @staticmethod
+    def swing(p, sd):
+        """Turn of an upper arm without its roll: shoulder pieces follow a share of it."""
+        a0 = (p.rig.head[f"{sd}ForeArm"] - p.rig.head[f"{sd}Arm"]).normalized()
+        return a0.rotation_difference(p.q[f"{sd}Arm"] @ a0)
+
+    @staticmethod
+    def plumb(p, bones, k=0.85):
+        """Things on strings start out hanging straight down, whatever the body does."""
+        G, _ = p.world()
+        for b in bones:
+            want = G[p.rig.parent[b]].inverted() @ V((0, 0, -1))
+            rest = (p.rig.tail[b] - p.rig.head[b]).normalized()
+            p.q[b] = Quaternion().slerp(rest.rotation_difference(want), k)
+
+    @staticmethod
+    def free(p, c, bone, pos, q, size=1.0):
+        """Put a bone that hangs on the root anywhere in the world (thrown, planted, falling things)."""
+        x, y, z, w = c["root"]
+        qr = euler(z=w).inverted()
+        p.q[bone] = qr @ q
+        p.t[bone] = qr @ (V(pos) - V((x, y, z))) - p.rig.head[bone]
+        p.scale(bone, max(size, 0.001))
+
+    def apose(self, weapon=((-0.95, -0.05, 0.9), (0, 0, 1), (0, -1, 0)), offhand=None, hide=(), more=None):
+        """The rest pose as a clip: arms hang a little, the weapon stands upright beside the figure.
+        weapon, offhand: (where, direction of the blade, direction of the edge) or None = in the hand."""
+        def f(p, t):
+            for sd, s in SIDES:
+                p.q[f"{sd}ForeArm"] = turn((0, 1, 0), s * 5)
+                self.fingers(p, sd, "rest", 0.8)
+            for bone, hand, s, spot in (("Weapon", "RightHand", -1, weapon), ("Offhand", "LeftHand", 1, offhand)):
+                if not spot or bone not in p.rig.head:
+                    continue
+                G, H = p.world(bone)
+                at, b, e = spot
+                q = (frame_of(b, e) @ frame_of((0, -1, 0), mir(self.arm, s)).transposed()).to_quaternion()
+                p.q[bone] = G[hand].inverted() @ q
+                p.t[bone] = G[hand].inverted() @ (V(at) - H[hand]) - (p.rig.head[bone] - p.rig.head[hand])
+            if more:
+                more(p)
+            for b in hide:
+                p.scale(b, 0.001)
+        return Clip("A-Pose", 1 / 30, f, springs=False)
 
     # -- checks ---------------------------------------------------------------
     def jumps(self, c, limit=26, skip=("Weapon",)):

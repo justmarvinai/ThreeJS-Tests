@@ -23,6 +23,23 @@ Der Nutzer schickt Bilder (meist aus ChatGPT; Figuren in A- oder T-Pose, Props n
 9. **Abschließen:** `npm run forge -- <id>`, `npm run thumbs -- <id>`, `npm run check`, `npm run ui`. Status `review` setzen, committen, pushen.
 10. Dem Nutzer Bilder schicken (Vergleich und Szenen) und nach seinem Urteil fragen.
 
+## Seltenheiten
+
+Fünf Stufen, so vom Nutzer festgelegt. Jede Stufe legt sichtbar etwas drauf; ein Held darf nie nach der nächsthöheren aussehen.
+
+| | Gewöhnlich | Ungewöhnlich | Selten | Episch | Legendär |
+| --- | --- | --- | --- | --- | --- |
+| Fähigkeiten (mit Grundangriff) | 2 | 2 | 3 | 3 bis 4 | 4 |
+| Material | Stoff, Leder, Holz, rohes Eisen, geflickt. Kein Gold | dazu Messing und ein gutes Stück | volle Ausrüstung in einer Leitfarbe, silberne oder beinerne Kanten | wertvolles Material, sparsam Gold, etwas Fremdes wächst daran | breite Goldränder überall |
+| Leuchten | nichts | ein kleines warmes Licht | Augen und Waffe, eine Farbe | Energiequelle im Körper, zwei Farben | Energiequelle, Zeichen über dem Kopf, viele Lichter |
+| Silhouette | Mensch mit Werkzeug | eine Besonderheit | zwei Besonderheiten | groß und asymmetrisch | übergroß, einmalig |
+| Höhe | um 1,85 m | um 1,95 m | um 2,2 m | um 2,5 m | ab 2,6 m |
+| Effekte | nur Körperliches: Staub, Erde, Splitter | dazu ein Schwarm, Rauch oder Ähnliches | Magie in einer Farbe | zwei Farben, ganze Fläche | Himmel und Boden, eigener Einschlag |
+| Größte Fähigkeit | um 2 s | um 2,5 s | um 3 s | 3,5 bis 4,5 s | 5,5 bis 6,5 s |
+| Dreiecke | 14 bis 19 Tsd. | 18 bis 24 Tsd. | 23 bis 30 Tsd. | 30 bis 40 Tsd. | 40 bis 52 Tsd. |
+
+Einfach heißt nicht lieblos: Auch ein gewöhnlicher Held hat eine Idee in einem Satz, eigene Bewegungen und saubere Einzelteile. Er hat nur weniger davon.
+
 ## Eigene Helden entwerfen
 
 Wenn kein Bild kommt, entsteht das Konzept hier. So lief es bei Nocthar und Tolgrim:
@@ -62,6 +79,7 @@ Rückmeldungen aus dem Viewer enden mit `Ansicht: {…}`. Das Objekt passt direk
 | `npm run dev` | Website lokal |
 | `npm run forge -- <id\|all> [--draft] [--sheet [rest\|clips]] [--audit]` | Blender baut `model.glb` und `model.json`; `--draft` ohne GLB, `--sheet` Kontaktbogen in `.forge/<id>/` |
 | `npm run shoot -- <id> --clip Slam --t 1.3 --az 30` | Bild aus der echten Engine; Optionen im Kopf von `tools/shoot.mjs` |
+| `… shoot -- <id> --tile 4 --shots '[…]'` | alle Bilder eines Aufrufs auf einem Bogen, `.forge/<id>/look.jpg` (gut zum schnellen Prüfen) |
 | `… shoot -- <id> --prefix ordner/ --shots '[…]'` | legt nummerierte Bilder woanders ab, damit zwei Aufrufe nebeneinander laufen können |
 | `npm run strip -- <id> --clip Walk,Slash --n 8 --az=90 [--from --to --light studio --full]` | Bildstreifen eines Clips, um Bewegung zu beurteilen (1 bis 2 Sekunden pro Bild; negative Winkel als `--az=-20`) |
 | `npm run compare -- <id> [--view front,side] [--ref bild.png] [--part x,y,w,h]` | Modell neben der Vorlage, Umriss über der Vorlage, Deckung in Prozent (`--crop` schneidet eine Figur aus einem Bogen) |
@@ -76,7 +94,7 @@ Neue Umgebung ohne `.venv`: `python3 -m venv .venv && .venv/bin/pip install -r f
 ```
 library/assets/<id>/   asset.json (von Hand), build.py, reference/, erzeugt: model.glb, model.json, *.webp
 library/styles/        ein JSON pro Stil: Palette, Regeln, Status, Urteil
-forge/kit/             Baukasten für Blender: geo (Formen), rig, anim, fighter (Kämpfer mit Waffe), armor (Platten, Goldränder, Panzerarm, Glocken), export (AO, GLB), preview
+forge/kit/             Baukasten für Blender: geo (Formen), rig, anim, fighter (Kämpfer mit Waffe), armor (Platten, Goldränder, Panzerarm, Glocken), parts (Werkstatt: Ketten, Stiele, Stiefel, Fell, Nähte, Beutel), export (AO, GLB), preview
 src/engine/            Bühne ohne React, für das Spiel wiederverwendbar: Stage, Model, materials, lights, looks, post, vfx/
 src/catalog/           liest library/ per import.meta.glob ein; neue Ordner erscheinen automatisch
 src/ui/                Bibliothek, Viewer, Feedback
@@ -94,6 +112,7 @@ Neue Materialien: `forge/kit/export.py` (`MATERIALS`) **und** `src/engine/materi
 - Stoff und lose Platten sind Federn (`Spring`); `avoid` hält sie von den Beinen fern, `under` unter den Platten darüber, `floor` vom Boden.
 - Gelenke in tiefen Posen von nah ansehen (Knie, Hals, Hüfte): dort klaffen Lücken, die in der Ruhepose niemand sieht. Polster unter Platten legen, Kragen bis in den Helm führen.
 - Neue Kämpfer nehmen `Fighter` aus `forge/kit/fighter.py`: Kanäle für Körper, Waffe, freie Hand (`lh`, `lfin`, `lpalm`, `lhand`), aufgesetzte Waffe (`world=1`), losgelassene Waffe (`hold=0`). Was am Körper hängt, folgt in der Funktion `dress`.
+- Hält die linke Hand etwas Eigenes (Schild, Bogen, zweites Schwert): Knochen `Offhand`, Kanäle `own=1`, `lat`, `lblade`, `ledge`. `F.apose()` baut die Ruhepose, `F.free()` setzt fliegende oder abgestellte Dinge in die Welt.
 - Führt die Klinge nach links am Körper vorbei, kreuzen die Arme: die untere Hand am Schaft nachrücken lassen (`gap` kleiner), sonst verliert sie den Griff.
 - Umhang: `Spring` mit `sail` fängt den Fahrtwind des Clips (`wind=` am Clip), `bend` verhindert Knicke, `lay` breitet ihn am Boden aus. Im Tod drückt Wind nach unten ihn auf den Körper.
 - Beim Sturz tragen nur Körperteile (`ground=True`, `loose=("Weapon", …)`), sonst hebt eine liegende Waffe die ganze Figur an. Liegend die Füße strecken (Fersenhub um 165), kniend bleiben die Zehen flach.

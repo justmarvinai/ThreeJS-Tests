@@ -164,7 +164,7 @@ export class Vfx {
       this.group.add(s.object);
       pool.push(s);
     }
-    s.fire(this.locate(e.at, v), e.fx === 'dart' || e.fx === 'rift' ? this.locate(e.to, w) : undefined);
+    s.fire(this.locate(e.at, v), 'to' in e ? this.locate(e.to, w) : undefined);
     this.live.push(s);
   }
 
