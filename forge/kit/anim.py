@@ -308,6 +308,9 @@ class Spring:
     # limbs that push the cloth aside: (bone, radius at its head, radius at its tail)
     avoid: Sequence[tuple[str, float, float]] = ()
     side: tuple = (0, -1, 0)     # which way they push it, in the space of the chain's parent
+    # plates that lie on top of the cloth: (bone, outward normal at rest). The cloth never comes
+    # closer to them than it is at rest. List their springs first.
+    under: Sequence[tuple[str, tuple]] = ()
 
 
 @dataclass
@@ -374,12 +377,18 @@ def _simulate(rig: Rig, poses: list[Pose], springs: Sequence[Spring], loop: bool
                     if loc.y < y:
                         loc.y = y
                         nx = P[bb] + G[bb] @ loc
-                if sp.floor is not None and nx.z < sp.floor:
-                    nx.z = sp.floor
                 if sp.avoid:
                     nx = _push_out(nx, G, P, rig, sp, frame)
                     mid = head.lerp(nx, 0.5)
                     nx = nx + (_push_out(mid, G, P, rig, sp, frame) - mid) * 2
+                for plate, out_ in sp.under:
+                    o = V(out_).normalized()
+                    n_ = G[plate] @ o
+                    over = (nx - P[plate]).dot(n_) - (rig.tail[b] - rig.head[plate]).dot(o)
+                    if over > 0:
+                        nx = nx - n_ * over
+                if sp.floor is not None and nx.z < sp.floor:
+                    nx.z = sp.floor
                 nx = head + (nx - head).normalized() * rest.length
                 state[b] = (nx, x)
                 qn = (qb @ rest).rotation_difference(nx - head) @ qb

@@ -202,7 +202,7 @@ def helmet():
     out.append(finish(both(bar), 0, 0.6, 0.5, 14))
     # darkness behind the visor, running down into the collar
     sec = lambda y, w, f, b: [P(x, yy, y) for x, yy in ((0, -f), (w * 0.55, -f * 0.70), (w, -f * 0.22), (w, b * 0.5), (w * 0.6, b), (0, b * 1.08), (-w * 0.6, b), (-w, b * 0.5), (-w, -f * 0.22), (-w * 0.55, -f * 0.70))]
-    out.append(loft([sec(172, 47, 42, 36), sec(136, 47, 44, 40), sec(121, 45, 52, 39), sec(112, 40.5, 60, 36), sec(92, 40, 61, 36), sec(86, 40, 68, 36), sec(68, 40, 66, 38), sec(60, 39, 60, 38), sec(54, 37, 52, 36), sec(44, 28, 38, 28)], VOID, "leather", jit=0))
+    out.append(loft([sec(143, 30, 34, 26), sec(134, 45, 43, 38), sec(121, 45, 52, 39), sec(112, 40.5, 60, 36), sec(92, 40, 61, 36), sec(86, 40, 68, 36), sec(68, 40, 66, 38), sec(60, 39, 60, 38), sec(54, 37, 52, 36), sec(44, 28, 38, 28)], VOID, "leather", jit=0))
     return [m.bind("Head") for m in out]
 
 
@@ -242,10 +242,24 @@ def scarf():
     # the inner folds turn with the neck, the outer ones lie on the breastplate
     near = lambda v: min(max((0.95 - math.hypot(v.x / 76, v.y / 79)) / 0.45, 0), 1) * 0.75
     m.bind(lambda v: {"Neck": near(v), "Chest": 1 - near(v)})
-    # wrapped around the throat, seen when he bends forward
-    ring = lambda rx, front, back, y0, y1: [P(rx * math.sin(a), 4 + (back if math.cos(a) < 0 else front) * -math.cos(a), y0 + (y1 - y0) * (1 - math.cos(a)) / 2) for a in (TAU * i / 10 for i in range(11))]
-    w = grid([ring(33, 34, 30, 116, 108), ring(37, 41, 32, 128, 118), ring(36, 39, 32, 134, 124), ring(43, 50, 34, 158, 138)], lambda i, j: (RED, REDD, RED)[i], "cloth", jit=0.07)
-    w.facing(P(0, 0, 130)).bind(lambda v: {"Head": 0.45, "Neck": 0.55} if v.z > SOLE - 122 else {"Neck": 0.8, "Chest": 0.2})
+    # the lining reaches up into the helmet, so no gap opens when he bends forward
+    up = [(0, -47.5, 134), (28, -35, 131), (49.5, -12, 124), (50, 8, 118), (50, 22, 112), (31, 43, 106), (0, 47, 104)]
+    low = [tuple(a + (b - a) * 0.7 for a, b in zip(q, w)) for q, w in zip(half[0], half[1])]
+    rows, ts = [], (0, 0.22, 0.36, 0.62, 0.78, 1)
+    for t, puff in zip(ts, (0, 2.5, -1.5, 3, 0, 0)):
+        row = []
+        for a, b in zip(up, low):
+            q = V([x + (y - x) * t for x, y in zip(a, b)])
+            q = q + V((q.x, q.y, 0)).normalized() * puff
+            row.append(q)
+        rows.append([P(*q) for q in row] + [P(-q[0], q[1], q[2]) for q in row[5:0:-1]])
+    w = grid([r + r[:1] for r in rows], lambda i, j: (BLACK, BLACKL, REDD, RED, REDD)[i], "cloth", jit=0.07)
+
+    def hang(v):
+        t = min(((v - q).length, t) for t, r in zip(ts, rows) for q in r)[1]
+        return {"Head": 1 - t, "Neck": near(v) * t, "Chest": (1 - near(v)) * t}
+
+    w.facing(P(0, 0, 125)).bind(hang)
     return [m, w]
 
 
@@ -568,6 +582,13 @@ def leg(r):
     p = pts(T=(73, -65, 565), O=(122, -17, 608), B=(79, -52, 664), I=(24, -17, 606), C=(77, -75, 612))
     kn = rimmed(p, [("T O C", S), ("O B C", S), ("B I C", S), ("I T C", S)], {"T O": (11.5, RIM, 0.6, 0.9), "O B": (10.5, RIM, 0.6, 0.9), "B I": (10.5, RIM, 0.6, 0.9), "I T": (11.5, RIM, 0.6, 0.9)}, P(75, 20, 611))
     out.append(finish(kn, 8, 1.1, 0.55, 12, wall=SD).bind("LeftKnee"))
+    front = [p["T"].lerp(p["C"], 0.16), p["T"].lerp(p["O"], 0.5).lerp(p["C"], 0.14), p["O"].lerp(p["C"], 0.16), p["O"].lerp(p["B"], 0.5).lerp(p["C"], 0.14),
+             p["B"].lerp(p["C"], 0.16), p["B"].lerp(p["I"], 0.5).lerp(p["C"], 0.14), p["I"].lerp(p["C"], 0.16), p["I"].lerp(p["T"], 0.5).lerp(p["C"], 0.14)]
+    pad = [[q + V((0, 7, 0)) for q in front]]
+    for y, rx, rz in ((-22, 43, 40), (4, 42, 38), (22, 34, 30)):
+        pad.append([P(74 + rx * math.sin(t), y, 611 - rz * math.cos(t)) for t in (TAU * i / 8 for i in range(8))])
+    pad = loft(pad, BLACK, "leather", jit=0.10, cols=[BLACKL, BLACK, BLACK])
+    out.append(pad.outward().bevel(1.0, 1, angle=26, edge_light=0.10, edge_to="#7a7880", convex=True, recalc=False).bind("LeftKnee"))
     # greave
     names = ["fo", "o1", "o2", "o3", "bo", "bi", "i3", "i2", "i1", "fi"]
     top = [(90, -20, 637), (110, -6, 635), (119, 18, 634), (104, 48, 633), (86, 55, 632), (68, 55, 632), (48, 48, 635), (29, 18, 638), (38, -6, 638), (72, -20, 637)]
@@ -965,20 +986,24 @@ def wield(p, at, blade, edge, both=1.0, polr=(-0.8, 0.55, -0.5), poll=(0.8, 0.45
 def armour(p):
     """Everything that hangs on the body and follows the limbs: call it last."""
     r = p.rig
+    down = p.q["Hips"].inverted() @ V((0, 0, -1))
+    lean = min(max(math.degrees(math.atan2(-down.y, max(-down.z, 0.2))), 0), 40)  # hanging things swing forward when he bends
     for sd, s in SIDES:
         a0 = (r.head[f"{sd}ForeArm"] - r.head[f"{sd}Arm"]).normalized()
         sw = a0.rotation_difference(p.q[f"{sd}Arm"] @ a0)
         p.q[f"{sd}Pauldron"] = Quaternion().slerp(sw, 0.44)
         p.q[f"{sd}PauldronLow"] = Quaternion().slerp(sw, 0.70)
         p.q[f"{sd}Knee"] = Quaternion().slerp(p.q[f"{sd}Leg"], 0.48)
+        bend = min(math.degrees(p.q[f"{sd}Leg"].angle), 100) / 100
+        p.t[f"{sd}Knee"] = p.q[f"{sd}Knee"] @ V((0, 16 * K * bend, 0))  # skin tightens, the plate moves in
         # hip plates ride up with the thigh
         d = p.q[f"{sd}UpLeg"] @ V((0, 0, -1))
         fwd, out = math.degrees(math.atan2(-d.y, max(-d.z, 0.2))), math.degrees(math.atan2(d.x * s, max(-d.z, 0.35)))
         side = -s * max(out, 0) * 0.95
         p.rot(f"{sd}SkirtFront1", x=-max(fwd, 0) * 0.30, y=side).rot(f"{sd}SkirtBack1", x=max(-fwd, 0) * 0.45, y=side)
         for i, k in enumerate((0.16, 0.24, 0.32)):
-            lift = min(max(fwd, -40), 100)
-            p.rot(f"{sd}Tasset{i+1}", x=-lift * k, y=-s * (max(out, 0) * (0.5 + 0.15 * i) + abs(lift) * 0.09))
+            lift = min(max(fwd, -14), 100)
+            p.rot(f"{sd}Tasset{i+1}", x=-max(lift * k, lean * 0.8), y=-s * (max(out, 0) * (0.5 + 0.15 * i) + abs(lift) * 0.09))
     return p
 
 
@@ -1547,10 +1572,15 @@ def springs():
     out = []
     th = lambda sd, a, b: (f"{sd}UpLeg", a, b)
     for sd, s in SIDES:
-        out.append(Spring([f"{sd}SkirtFront{i}" for i in (1, 2, 3)], stiff=0.10, damp=0.80, gravity=0.35, soften=0.85, floor=0.012, avoid=[th(sd, 0.140, 0.155)], side=(0, -1, 0.45)))
-        out.append(Spring([f"{sd}SkirtBack{i}" for i in (1, 2, 3)], stiff=0.10, damp=0.80, gravity=0.35, soften=0.85, floor=0.012, avoid=[th(sd, 0.135, 0.130)], side=(0, 1, 0.45)))
         for i in (1, 2, 3):
             out.append(Spring([f"{sd}Tasset{i}"], stiff=0.42, damp=0.52, gravity=0.0, avoid=[th(sd, 0.120, 0.128)], side=(s, -0.2, 0.4)))
+        plates = []
+        for i in (1, 2, 3):
+            d = BONES.tail[f"{sd}Tasset{i}"] - BONES.head[f"{sd}Tasset{i}"]
+            plates.append((f"{sd}Tasset{i}", (-d.z * s, 0, d.x * s)))
+        cloth = dict(stiff=0.10, damp=0.80, gravity=0.35, soften=0.85, floor=0.012, under=plates)
+        out.append(Spring([f"{sd}SkirtFront{i}" for i in (1, 2, 3)], avoid=[th(sd, 0.140, 0.155)], side=(0, -1, 0.45), **cloth))
+        out.append(Spring([f"{sd}SkirtBack{i}" for i in (1, 2, 3)], avoid=[th(sd, 0.135, 0.130)], side=(0, 1, 0.45), **cloth))
     out.append(Spring(["Tabard1", "Tabard2", "Tabard3"], stiff=0.10, damp=0.80, gravity=0.35, soften=0.85, floor=0.012, avoid=[th("Left", 0.15, 0.15), th("Right", 0.15, 0.15)], side=(0, -1, 0.45)))
     return out
 

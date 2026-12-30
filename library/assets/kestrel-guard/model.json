@@ -1,5 +1,5 @@
 {
-  "triangles": 30037,
+  "triangles": 30441,
   "bones": 86,
   "materials": [
     "cloth",
@@ -14,7 +14,7 @@
     1.899,
     1.993
   ],
-  "bytes": 1960900,
+  "bytes": 1986444,
   "clips": [
     {
       "name": "A-Pose",

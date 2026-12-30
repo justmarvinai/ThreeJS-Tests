@@ -76,7 +76,8 @@ Neue Materialien: `forge/kit/export.py` (`MATERIALS`) **und** `src/engine/materi
 - Die Waffe führt: erst Griffpunkt und Klingenrichtung festlegen, dann greifen beide Hände per IK zu. Die Schneide folgt der Schwungrichtung (`lead_with_edge`), die Faust dreht sich ruhig um den Griff (`steady_fists`).
 - `CHECK=1 npm run forge -- kestrel-guard` meldet Hände, die den Griff verlieren, geknickte Handgelenke und Sprünge zwischen zwei Bildern. `CLIPS=Walk,Slash` baut nur diese Clips.
 - Fußziele zählen relativ zur Wurzel, deren Höhe nicht noch einmal addieren.
-- Stoff und lose Platten sind Federn (`Spring`); `avoid` hält sie von den Beinen fern, `floor` vom Boden.
+- Stoff und lose Platten sind Federn (`Spring`); `avoid` hält sie von den Beinen fern, `under` unter den Platten darüber, `floor` vom Boden.
+- Gelenke in tiefen Posen von nah ansehen (Knie, Hals, Hüfte): dort klaffen Lücken, die in der Ruhepose niemand sieht. Polster unter Platten legen, Kragen bis in den Helm führen.
 - Zeigt das Bild Aktionsposen: unter `references` mit `clip`, `t`, `azimuth` eintragen und die Animation genau durch diese Pose führen (`compare --view datei.webp`).
 
 ## Konventionen

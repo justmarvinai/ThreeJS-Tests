@@ -60,7 +60,8 @@ async function figure(input, tolerance) {
   const m = await sharp(await sharp(mask, { raw: { width: w, height: h, channels: 1 } }).extract(box).png().toBuffer()).resize({ height: H }).extractChannel(0).raw().toBuffer({ resolveWithObject: true });
   return { png, mask: m.data, width: m.info.width };
 }
-const s = await open({ width: H * 1.1, height: H * 1.1 });
+const wide = jobs.some((j) => j.clip && !/-Pose$/.test(j.clip)); // action poses reach far: step back, with more pixels
+const s = await open({ width: H * (wide ? 1.8 : 1.1), height: H * (wide ? 1.8 : 1.1) });
 try {
   for (const job of jobs) await compare(job);
 } finally {
@@ -84,9 +85,9 @@ async function compare({ name, ref, crop, az, el, clip, t }) {
       // long lens: concept sheets are drawn without perspective
     api.stage.camera.fov = c.fov;
     api.stage.camera.updateProjectionMatrix();
-    api.stage.frame({ azimuth: c.az, elevation: c.el });
+    api.stage.frame({ azimuth: c.az, elevation: c.el, zoom: c.zoom });
       await api.run(c.clip, c.t);
-  }, [id, { az, el, clip, t, light: o.light, fov: Number(o.fov ?? 5) }]);
+  }, [id, { az, el, clip, t, light: o.light, fov: Number(o.fov ?? 5), zoom: wide ? 0.55 : 1 }]);
   const shot = await grab(s.page);
   const have = await figure(shot, 0);
 
