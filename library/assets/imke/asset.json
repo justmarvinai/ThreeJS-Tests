@@ -1,0 +1,571 @@
+{
+  "name": "Imke",
+  "kind": "character",
+  "style": "facetten",
+  "status": "review",
+  "added": "2026-12-30T10:10",
+  "summary": "Ihr Dorf brannte, ihr Volk flog weiter. Seitdem trägt Imke den Bienenkorb auf dem Rücken. Wo andere ein Gesicht haben, sitzt eine Scheibe aus Weide mit einem Flugloch in der Mitte.",
+  "tags": [
+    "Held",
+    "Ungewöhnlich",
+    "Bienen",
+    "Stab",
+    "Rauch",
+    "Honig",
+    "Heilung"
+  ],
+  "niche": "#4f6a63",
+  "light": "arena",
+  "defaultClip": "Idle",
+  "rig": "humanoid",
+  "after": {
+    "Death": "hold"
+  },
+  "clipNotes": {
+    "Idle": "Bienen kreisen um den Korb, eine besucht ihre Hand",
+    "Walk": "Der Stab geht jeden zweiten Schritt mit, die linke Hand hält den Tragegurt",
+    "Charge": "Auf den Gegner zu, gebeugt unter dem Korb",
+    "Retreat": "Zurück an ihren Platz, hinter einem Schleier aus Rauch",
+    "SmokeSwing": "Fähigkeit 1: Räucherhieb",
+    "SwarmCall": "Fähigkeit 2: Schwarmruf",
+    "Hit": "Der Korb wird getroffen, Bienen fahren heraus",
+    "Victory": "Der Räucherer schwingt als Segen, der Schwarm tanzt um sie",
+    "Death": "Der Korb hält sie aufrecht, das Licht in den Waben erlischt, der Schwarm fliegt weiter"
+  },
+  "hero": {
+    "title": "Die Schwarmmutter",
+    "rarity": "uncommon",
+    "faction": "Wanderzunft",
+    "role": "Unterstützung",
+    "abilities": [
+      {
+        "clip": "SmokeSwing",
+        "name": "Räucherhieb",
+        "text": "Imke zieht mit dem Räucherer einen Ring aus Rauch über sich und schlägt dann zu. Der heiße Qualm senkt die Trefferchance des Gegners für 1 Runde."
+      },
+      {
+        "clip": "SwarmCall",
+        "name": "Schwarmruf",
+        "cooldown": 4,
+        "text": "Drei Schläge mit dem Stab wecken den Korb. Der Schwarm stürzt sich auf einen Gegner und vergiftet ihn für 2 Runden. Was zurückkehrt, bringt Honig und heilt alle Verbündeten."
+      }
+    ]
+  },
+  "frameHeight": 2.15,
+  "frameWidth": 1.5,
+  "plinth": 1.0,
+  "reach": {
+    "SmokeSwing": 3.15,
+    "SwarmCall": 2.75,
+    "Victory": 3.15
+  },
+  "portrait": {
+    "clip": "Idle",
+    "t": 0.6,
+    "azimuth": 24,
+    "elevation": 4
+  },
+  "views": [
+    {
+      "name": "Weidengesicht",
+      "target": [
+        0.02,
+        1.62,
+        0.12
+      ],
+      "distance": 1.35,
+      "azimuth": 14,
+      "elevation": 3
+    },
+    {
+      "name": "Waben",
+      "target": [
+        0.2,
+        1.56,
+        -0.42
+      ],
+      "distance": 1.35,
+      "azimuth": 66,
+      "elevation": 8
+    },
+    {
+      "name": "Räucherer",
+      "target": [
+        -0.62,
+        1.85,
+        0.36
+      ],
+      "distance": 1.1,
+      "azimuth": -12,
+      "elevation": 4
+    },
+    {
+      "name": "Schürze",
+      "target": [
+        0.02,
+        1.05,
+        0.2
+      ],
+      "distance": 1.3,
+      "azimuth": 10,
+      "elevation": 4
+    },
+    {
+      "name": "Bienenkorb",
+      "target": [
+        0,
+        1.5,
+        -0.45
+      ],
+      "distance": 2.2,
+      "azimuth": 196,
+      "elevation": 12
+    }
+  ],
+  "glow": {
+    "strength": 0.55,
+    "pulse": 0.12
+  },
+  "vfx": [
+    {
+      "type": "swarm",
+      "at": "HiveHeart",
+      "count": 14,
+      "radius": 0.48,
+      "height": 0.95,
+      "size": 0.055,
+      "scaleBy": "HiveGlow"
+    },
+    {
+      "type": "swarm",
+      "at": "LeftPerch",
+      "count": 1,
+      "radius": 0.09,
+      "height": 0.02,
+      "size": 0.06,
+      "scaleBy": "HiveGlow"
+    },
+    {
+      "type": "smoke",
+      "at": "SmokerGlow",
+      "color": "#857f75",
+      "rate": 6,
+      "trail": 30,
+      "size": 0.046,
+      "life": 1.4,
+      "count": 150,
+      "scaleBy": "SmokerGlow"
+    },
+    {
+      "type": "embers",
+      "at": "SmokerGlow",
+      "color": "#ffa81e",
+      "count": 6,
+      "radius": 0.06,
+      "rise": 0.4,
+      "size": 0.016,
+      "scaleBy": "SmokerGlow"
+    },
+    {
+      "type": "light",
+      "at": "SmokerGlow",
+      "color": "#ffbe5a",
+      "intensity": 0.4,
+      "distance": 2.2,
+      "flicker": 0.25,
+      "scaleBy": "SmokerGlow"
+    },
+    {
+      "type": "light",
+      "at": "HiveGlow",
+      "color": "#ffd070",
+      "intensity": 0.14,
+      "distance": 1.4,
+      "flicker": 0.04,
+      "scaleBy": "HiveGlow",
+      "offset": [
+        0.32,
+        0.05,
+        0.06
+      ]
+    }
+  ],
+  "events": {
+    "Charge": [
+      {
+        "fx": "dust",
+        "t": 0.05,
+        "at": [
+          0.1,
+          0,
+          -0.1
+        ],
+        "color": "#a99b84",
+        "count": 6,
+        "size": 0.2,
+        "radius": 0.35
+      },
+      {
+        "fx": "dust",
+        "t": 0.4,
+        "at": [
+          -0.1,
+          0,
+          -0.1
+        ],
+        "color": "#a99b84",
+        "count": 6,
+        "size": 0.2,
+        "radius": 0.35
+      }
+    ],
+    "Retreat": [
+      {
+        "fx": "puff",
+        "t": 0.42,
+        "at": "SmokerTip",
+        "to": [
+          0.1,
+          1.0,
+          1.5
+        ],
+        "color": "#8f897f",
+        "count": 36,
+        "size": 0.12,
+        "spread": 0.5,
+        "life": 1.5
+      },
+      {
+        "fx": "burst",
+        "t": 0.42,
+        "at": "SmokerTip",
+        "color": "#ffa81e",
+        "count": 14,
+        "speed": 1.6,
+        "size": 0.02,
+        "life": 0.6
+      },
+      {
+        "fx": "dust",
+        "t": 0.72,
+        "at": [
+          0,
+          0,
+          0
+        ],
+        "color": "#a99b84",
+        "count": 12,
+        "size": 0.28,
+        "radius": 0.7
+      }
+    ],
+    "SmokeSwing": [
+      {
+        "fx": "burst",
+        "t": 0.42,
+        "at": "SmokerTip",
+        "color": "#ffb02a",
+        "count": 14,
+        "speed": 1.2,
+        "size": 0.018,
+        "life": 0.6
+      },
+      {
+        "fx": "burst",
+        "t": 0.66,
+        "at": "SmokerTip",
+        "color": "#ffb02a",
+        "count": 14,
+        "speed": 1.2,
+        "size": 0.018,
+        "life": 0.6
+      },
+      {
+        "fx": "puff",
+        "t": 0.93,
+        "at": "SmokerTip",
+        "to": [
+          0.15,
+          1.2,
+          3.0
+        ],
+        "color": "#8b847a",
+        "count": 60,
+        "size": 0.14,
+        "spread": 0.55,
+        "life": 1.6
+      },
+      {
+        "fx": "burst",
+        "t": 0.94,
+        "at": "SmokerTip",
+        "color": "#ffa81e",
+        "count": 44,
+        "speed": 3.2,
+        "size": 0.026,
+        "life": 0.8
+      },
+      {
+        "fx": "burst",
+        "t": 0.97,
+        "at": "SmokerTip",
+        "color": "#ffd060",
+        "count": 18,
+        "speed": 1.8,
+        "size": 0.034,
+        "life": 0.45
+      },
+      {
+        "fx": "flash",
+        "t": 0.94,
+        "at": "SmokerTip",
+        "color": "#ffb84a",
+        "intensity": 9,
+        "distance": 4,
+        "life": 0.35
+      },
+      {
+        "fx": "shake",
+        "t": 0.94,
+        "amount": 0.022
+      }
+    ],
+    "SwarmCall": [
+      {
+        "fx": "dust",
+        "t": 0.36,
+        "at": "StaffFoot",
+        "color": "#a99b84",
+        "count": 7,
+        "size": 0.18,
+        "radius": 0.32
+      },
+      {
+        "fx": "dust",
+        "t": 0.68,
+        "at": "StaffFoot",
+        "color": "#a99b84",
+        "count": 8,
+        "size": 0.2,
+        "radius": 0.4
+      },
+      {
+        "fx": "dust",
+        "t": 1.02,
+        "at": "StaffFoot",
+        "color": "#a99b84",
+        "count": 14,
+        "size": 0.28,
+        "radius": 0.65
+      },
+      {
+        "fx": "debris",
+        "t": 1.02,
+        "at": "StaffFoot",
+        "color": "#7c705f",
+        "count": 8,
+        "speed": 1.4,
+        "size": 0.035
+      },
+      {
+        "fx": "shake",
+        "t": 1.02,
+        "amount": 0.02
+      },
+      {
+        "fx": "swarm",
+        "t": 1.02,
+        "at": "HiveGlow",
+        "to": [
+          0,
+          1.1,
+          3.0
+        ],
+        "home": "LeftPerch",
+        "way": "strike",
+        "count": 100,
+        "size": 0.08,
+        "hover": 0.62,
+        "sting": 0.4,
+        "life": 2.4,
+        "over": [
+          -0.3,
+          0.42,
+          0.5
+        ],
+        "color": "#ffb21e"
+      },
+      {
+        "fx": "burst",
+        "t": 2.02,
+        "at": [
+          0,
+          1.2,
+          2.9
+        ],
+        "color": "#c9c23a",
+        "count": 18,
+        "speed": 1.5,
+        "size": 0.028,
+        "life": 0.7
+      },
+      {
+        "fx": "burst",
+        "t": 2.22,
+        "at": [
+          0.1,
+          0.9,
+          3.0
+        ],
+        "color": "#c9c23a",
+        "count": 18,
+        "speed": 1.5,
+        "size": 0.028,
+        "life": 0.7
+      },
+      {
+        "fx": "burst",
+        "t": 2.76,
+        "at": "LeftPerch",
+        "color": "#ffb21e",
+        "count": 26,
+        "speed": 1.5,
+        "size": 0.03,
+        "life": 0.9,
+        "up": 1.2
+      },
+      {
+        "fx": "flash",
+        "t": 2.76,
+        "at": "LeftPerch",
+        "color": "#ffc24a",
+        "intensity": 1.6,
+        "distance": 2.6,
+        "life": 0.5
+      }
+    ],
+    "Hit": [
+      {
+        "fx": "swarm",
+        "t": 0.06,
+        "at": "HiveGlow",
+        "to": [
+          0.5,
+          2.5,
+          -1.1
+        ],
+        "way": "leave",
+        "count": 18,
+        "size": 0.065,
+        "life": 1.3
+      },
+      {
+        "fx": "debris",
+        "t": 0.05,
+        "at": "HiveGlow",
+        "color": "#c39a4d",
+        "count": 7,
+        "speed": 1.6,
+        "size": 0.03
+      }
+    ],
+    "Victory": [
+      {
+        "fx": "swarm",
+        "t": 0.5,
+        "at": "HiveGlow",
+        "to": [
+          0,
+          1.35,
+          0.05
+        ],
+        "way": "dance",
+        "count": 56,
+        "size": 0.07,
+        "life": 2.9
+      }
+    ],
+    "Death": [
+      {
+        "fx": "swarm",
+        "t": 0.08,
+        "at": "HiveGlow",
+        "to": [
+          0.5,
+          2.5,
+          -1.1
+        ],
+        "way": "leave",
+        "count": 14,
+        "size": 0.065,
+        "life": 1.3
+      },
+      {
+        "fx": "dust",
+        "t": 1.56,
+        "at": [
+          0,
+          0,
+          -0.35
+        ],
+        "color": "#a99b84",
+        "count": 18,
+        "size": 0.36,
+        "radius": 0.95
+      },
+      {
+        "fx": "debris",
+        "t": 1.57,
+        "at": [
+          0,
+          0.25,
+          -0.6
+        ],
+        "color": "#c39a4d",
+        "count": 12,
+        "speed": 1.5,
+        "size": 0.035
+      },
+      {
+        "fx": "shake",
+        "t": 1.56,
+        "amount": 0.02
+      },
+      {
+        "fx": "burst",
+        "t": 1.97,
+        "at": "SmokerTip",
+        "color": "#ffa81e",
+        "count": 26,
+        "speed": 1.7,
+        "size": 0.024,
+        "life": 0.9
+      },
+      {
+        "fx": "puff",
+        "t": 1.97,
+        "at": "SmokerTip",
+        "to": "SmokerTip",
+        "color": "#8b847a",
+        "count": 16,
+        "size": 0.12,
+        "spread": 0.4,
+        "life": 1.5
+      },
+      {
+        "fx": "swarm",
+        "t": 2.25,
+        "at": "HiveGlow",
+        "to": [
+          0.9,
+          3.4,
+          -1.3
+        ],
+        "way": "leave",
+        "count": 90,
+        "size": 0.075,
+        "life": 2.1
+      }
+    ]
+  }
+}
