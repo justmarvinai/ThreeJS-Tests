@@ -47,7 +47,7 @@ describe.each(ids)('asset %s', (id) => {
     expect(meta.name && meta.summary).toBeTruthy();
     expect(['character', 'monster', 'prop', 'environment']).toContain(meta.kind);
     expect(['wip', 'review', 'approved']).toContain(meta.status);
-    expect(meta.added).toMatch(/^\d{4}-\d\d-\d\d$/);
+    expect(meta.added).toMatch(/^\d{4}-\d\d-\d\d(T\d\d:\d\d)?$/);
     expect(meta.niche).toMatch(hex);
     expect(styles).toContain(meta.style);
     expect(lights.map((l) => l.id)).toContain(meta.light);
@@ -81,7 +81,7 @@ describe.each(ids)('asset %s', (id) => {
     for (const [clip, list] of Object.entries(meta.events ?? {})) for (const e of list) {
       expect(e.t, `${clip} ${e.fx}`).toBeLessThanOrEqual(clips.get(clip)!.duration);
       if ('at' in e) anchor(e.at, `${clip} ${e.fx} at ${e.at}`);
-      if (e.fx === 'dart') anchor(e.to, `${clip} dart to ${e.to}`);
+      if (e.fx === 'dart' || e.fx === 'rift') anchor(e.to, `${clip} ${e.fx} to ${e.to}`);
       if (e.fx === 'trail') [e.from, e.to].forEach((n) => anchor(n, `${clip} trail ${n}`));
     }
   });

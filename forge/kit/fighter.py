@@ -333,14 +333,18 @@ class Fighter:
         soft[0], soft[-1] = res[0], res[-1]
         return lambda t: soft[min(int(round(t / dt)), n - 1)]
 
-    def steady_fists(self, pose_at, length):
+    def steady_fists(self, pose_at, length, loop=False):
         """Looks at the whole clip and finds the calmest way for both fists to turn around the
-        grip; straight ahead of the forearm alone would flip when arm and shaft come in line."""
+        grip; straight ahead of the forearm alone would flip when arm and shaft come in line.
+        A loop is laid out three times and the middle taken, so that its end meets its beginning."""
         n = int(round(length * FPS)) + 1
         seen = []
         for i in range(n):
             self.wield(self.body(Pose(self.rig), pose_at(i / FPS)), pose_at(i / FPS))
             seen.append(dict(self.forearm))
+        times = [i / FPS for i in range(n)]
+        if loop:
+            seen, times = seen[:-1] * 3 + seen[:1], times[:-1] * 3 + times[:1]
         step = 6
         deg = np.arange(0, 360, step)
         turn_ = np.minimum((deg[:, None] - deg[None]) % 360, (deg[None] - deg[:, None]) % 360) / step
@@ -349,7 +353,7 @@ class Fighter:
             u, ref, want, sure = None, [], [], []
             last = None
             for i, o in enumerate(seen):
-                c = pose_at(i / FPS)
+                c = pose_at(times[i])
                 b, f = o.get(sd, (aim(*c["blade"]) if "axis" not in c else V(c["axis"][0]).normalized(), None))
                 if u is None:
                     u = b.orthogonal().normalized()
@@ -376,7 +380,8 @@ class Fighter:
             a = np.unwrap(np.radians(deg[path[::-1]]))
             g = np.exp(-0.5 * (np.arange(-4, 5) / 1.7) ** 2)
             a = np.convolve(np.pad(a, 4, mode="edge"), g / g.sum(), "valid")
-            tracks.append([r_[0] * math.cos(x) + r_[1] * math.sin(x) for r_, x in zip(ref, a)])
+            track = [r_[0] * math.cos(x) + r_[1] * math.sin(x) for r_, x in zip(ref, a)]
+            tracks.append(track[n - 1 : 2 * n - 1] if loop else track)
 
         def at(t):
             i = min(int(round(t * FPS)), n - 1)
@@ -385,7 +390,7 @@ class Fighter:
 
     def clip(self, name, length, pose_at, loop=False, **kw):
         """Clip from a function t -> channels."""
-        fists = self.steady_fists(pose_at, length)
+        fists = self.steady_fists(pose_at, length, loop)
 
         def f(p, t):
             self.perform(p, dict(pose_at(t), knuckles=fists(t)), t)

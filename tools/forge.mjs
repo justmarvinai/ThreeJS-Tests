@@ -45,6 +45,26 @@ const run = (id) =>
     });
   });
 
+/** A track that never leaves the rest pose says nothing: the mixer shows the rest pose anyway. */
+const dropResting = () => (doc) => {
+  for (const clip of doc.getRoot().listAnimations()) {
+    for (const channel of clip.listChannels()) {
+      const node = channel.getTargetNode();
+      const rest = { translation: node?.getTranslation(), rotation: node?.getRotation(), scale: node?.getScale() }[channel.getTargetPath()];
+      const out = channel.getSampler()?.getOutput()?.getArray();
+      if (!rest || !out) continue;
+      const n = rest.length;
+      // q and -q are the same rotation
+      const same = (i, sign) => rest.every((v, k) => Math.abs(out[i + k] - v * sign) < 1e-5);
+      let still = true;
+      for (let i = 0; i < out.length && still; i += n) still = same(i, 1) || (n === 4 && same(i, -1));
+      if (still) channel.dispose();
+    }
+    const used = new Set(clip.listChannels().map((c) => c.getSampler()));
+    for (const sampler of clip.listSamplers()) if (!used.has(sampler)) sampler.dispose();
+  }
+};
+
 async function optimise(id) {
   await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
   const io = new NodeIO()
@@ -54,10 +74,11 @@ async function optimise(id) {
   await doc.transform(
     dedup(),
     weld(),
+    dropResting(),
     resample({ tolerance: 2e-5 }),
     prune({ keepAttributes: true, keepLeaves: true }),
-    // 16-bit linear colour: 8 bits band visibly in the shadows
-    meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: 14, quantizeNormal: 10, quantizeColor: 16, quantizeWeight: 8 }),
+    // linear colour needs more than 8 bits, they band visibly in the shadows; 12 are enough
+    meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: 14, quantizeNormal: 10, quantizeColor: 12, quantizeWeight: 8 }),
   );
   const out = join(assets, id, 'model.glb');
   await io.write(out, doc);

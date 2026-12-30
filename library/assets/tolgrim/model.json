@@ -1,0 +1,82 @@
+{
+  "triangles": 49492,
+  "bones": 117,
+  "materials": [
+    "bone",
+    "cloth",
+    "glow",
+    "gold",
+    "leather",
+    "matte",
+    "metal",
+    "wood"
+  ],
+  "size": [
+    2.412,
+    3.16,
+    1.644
+  ],
+  "bytes": 2142160,
+  "clips": [
+    {
+      "name": "A-Pose",
+      "duration": 0.033,
+      "loop": true
+    },
+    {
+      "name": "Idle",
+      "duration": 5,
+      "loop": true
+    },
+    {
+      "name": "Walk",
+      "duration": 1.5,
+      "loop": true
+    },
+    {
+      "name": "Charge",
+      "duration": 0.7,
+      "loop": true
+    },
+    {
+      "name": "Retreat",
+      "duration": 1.4,
+      "loop": false
+    },
+    {
+      "name": "BellBlow",
+      "duration": 2.7,
+      "loop": false
+    },
+    {
+      "name": "MoltenFist",
+      "duration": 2.9,
+      "loop": false
+    },
+    {
+      "name": "StormBells",
+      "duration": 3.9,
+      "loop": false
+    },
+    {
+      "name": "LastToll",
+      "duration": 6.6,
+      "loop": false
+    },
+    {
+      "name": "Hit",
+      "duration": 0.933,
+      "loop": false
+    },
+    {
+      "name": "Victory",
+      "duration": 3.6,
+      "loop": false
+    },
+    {
+      "name": "Death",
+      "duration": 4.6,
+      "loop": false
+    }
+  ]
+}

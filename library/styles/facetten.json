@@ -15,7 +15,11 @@
     { "name": "Nachtblau", "hex": "#40447a" },
     { "name": "Violett", "hex": "#55357f" },
     { "name": "Mondstein", "hex": "#bbb6c9" },
-    { "name": "Mondlicht", "hex": "#79c4ff" }
+    { "name": "Mondlicht", "hex": "#79c4ff" },
+    { "name": "Grünspan", "hex": "#4d8578" },
+    { "name": "Bronze", "hex": "#a06f3f" },
+    { "name": "Pergament", "hex": "#c0b08c" },
+    { "name": "Eisen", "hex": "#474544" }
   ],
   "rules": [
     "Jede Fläche ist flach schattiert und variiert leicht in der Helligkeit.",

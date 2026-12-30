@@ -4,6 +4,7 @@ import type { Anchor, AmbientFx, AssetEntry, EventFx } from '../../catalog/types
 import { u } from '../uniforms';
 import { Cracks, Dart, Orb, Pillar, Sigil, Spikes, type Shot } from './arcane';
 import { Crescent, Debris, Dust, Feathers, Trail, beam, shockwave } from './meshes';
+import { Dome, Rift, Toll } from './sound';
 import { burst, embers, implode, motes, sparkle } from './particles';
 
 const v = new Vector3();
@@ -104,9 +105,15 @@ export class Vfx {
       case 'cracks':
         return new Cracks(e.color, e.radius, e.life, e.count);
       case 'sigil':
-        return new Sigil(e.color, e.radius, e.life);
+        return new Sigil(e.color, e.radius, e.life, e.marks);
       case 'dart':
         return new Dart(e.color, e.size, e.life, e.flight);
+      case 'toll':
+        return new Toll(e.color, e.radius, e.life, e.count, e.gap, e.yaw, e.tilt, e.push);
+      case 'dome':
+        return new Dome(e.color, e.radius, e.height, e.life, e.accent);
+      case 'rift':
+        return new Rift(e.color, e.width, e.life, e.flight, e.stone);
       default:
         return null;
     }
@@ -157,7 +164,7 @@ export class Vfx {
       this.group.add(s.object);
       pool.push(s);
     }
-    s.fire(this.locate(e.at, v), e.fx === 'dart' ? this.locate(e.to, w) : undefined);
+    s.fire(this.locate(e.at, v), e.fx === 'dart' || e.fx === 'rift' ? this.locate(e.to, w) : undefined);
     this.live.push(s);
   }
 

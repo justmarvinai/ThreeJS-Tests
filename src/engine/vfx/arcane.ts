@@ -16,7 +16,7 @@ export interface Shot {
   update?(dt: number): void;
 }
 
-const glow = (color: N, opacity: N, side = DoubleSide) => {
+export const glow = (color: N, opacity: N, side = DoubleSide) => {
   const m = new MeshBasicNodeMaterial();
   m.colorNode = color;
   m.opacityNode = opacity;
@@ -26,11 +26,11 @@ const glow = (color: N, opacity: N, side = DoubleSide) => {
   m.blending = AdditiveBlending;
   return m;
 };
-const ease = (x: number) => { const t = Math.min(Math.max(x, 0), 1); return t * t * (3 - 2 * t); };
-const pop = (x: number) => { const t = Math.min(Math.max(x, 0), 1) - 1; return t * t * (2.7 * t + 1.7) + 1; };
+export const ease = (x: number) => { const t = Math.min(Math.max(x, 0), 1); return t * t * (3 - 2 * t); };
+export const pop = (x: number) => { const t = Math.min(Math.max(x, 0), 1) - 1; return t * t * (2.7 * t + 1.7) + 1; };
 
 /** Flat triangles with one brightness each. */
-function facets(tris: number[][][], tone: number[], phase?: number[]) {
+export function facets(tris: number[][][], tone: number[], phase?: number[]) {
   const g = new BufferGeometry();
   g.setAttribute('position', new BufferAttribute(new Float32Array(tris.flat(2)), 3));
   g.setAttribute('tone', new BufferAttribute(new Float32Array(tone.flatMap((t) => [t, t, t])), 1));
@@ -243,13 +243,14 @@ export class Cracks implements Shot {
   }
 }
 
-/** Circle on the ground: two broken rings and the eight phases of the moon between them. */
+/** Circle on the ground: two broken rings and between them the eight phases of the moon, or the twelve
+ * hours of a church clock. */
 export class Sigil implements Shot {
   readonly object = new Group();
   startedAt = -1e3;
   private strength = uniform(0);
   private spin: Mesh[] = [];
-  constructor(color: string, private radius = 1.8, readonly life = 2) {
+  constructor(color: string, private radius = 1.8, readonly life = 2, marks: 'moon' | 'hours' = 'moon') {
     const c = uniform(new Color(color));
     const k: N = attribute('tone', 'float');
     const add = (tris: number[][][], tone: number[], y: number) => {
@@ -277,22 +278,39 @@ export class Sigil implements Shot {
     const inner = band(0.60, 0.625, 36, (i) => i % 9 === 4);
     const rays = band(0.50, 0.58, 72, (i) => i % 3 !== 0);
     add([...inner.tris, ...rays.tris], [...inner.tone, ...rays.tone.map((t) => t * 0.6)], 0.038);
-    // moons: a full circle outline, the lit part filled
+    // marks between the rings. Moons: a full circle outline, the lit part filled
     const tris: number[][][] = [], tone: number[] = [];
-    for (let n = 0; n < 8; n++) {
-      const a = (n / 8) * Math.PI * 2, r = 0.115, s = 10;
-      const lit = 1 - Math.abs(n - 4) / 4, side = n < 4 ? 1 : -1; // 0 = new moon .. 1 = full
-      const W = (x: number, y: number) => { const rr = 0.775 + y; return [Math.cos(a) * rr - Math.sin(a) * x, 0, Math.sin(a) * rr + Math.cos(a) * x]; };
-      for (let i = 0; i < s; i++) {
-        const b0 = (i / s) * Math.PI * 2, b1 = ((i + 1) / s) * Math.PI * 2;
-        tris.push([W(Math.cos(b0) * r, Math.sin(b0) * r), W(Math.cos(b1) * r, Math.sin(b1) * r), W(Math.cos(b0) * r * 0.88, Math.sin(b0) * r * 0.88)], [W(Math.cos(b1) * r, Math.sin(b1) * r), W(Math.cos(b1) * r * 0.88, Math.sin(b1) * r * 0.88), W(Math.cos(b0) * r * 0.88, Math.sin(b0) * r * 0.88)]);
-        tone.push(0.9, 0.8);
+    if (marks === 'moon') {
+      for (let n = 0; n < 8; n++) {
+        const a = (n / 8) * Math.PI * 2, r = 0.115, s = 10;
+        const lit = 1 - Math.abs(n - 4) / 4, side = n < 4 ? 1 : -1; // 0 = new moon .. 1 = full
+        const W = (x: number, y: number) => { const rr = 0.775 + y; return [Math.cos(a) * rr - Math.sin(a) * x, 0, Math.sin(a) * rr + Math.cos(a) * x]; };
+        for (let i = 0; i < s; i++) {
+          const b0 = (i / s) * Math.PI * 2, b1 = ((i + 1) / s) * Math.PI * 2;
+          tris.push([W(Math.cos(b0) * r, Math.sin(b0) * r), W(Math.cos(b1) * r, Math.sin(b1) * r), W(Math.cos(b0) * r * 0.88, Math.sin(b0) * r * 0.88)], [W(Math.cos(b1) * r, Math.sin(b1) * r), W(Math.cos(b1) * r * 0.88, Math.sin(b1) * r * 0.88), W(Math.cos(b0) * r * 0.88, Math.sin(b0) * r * 0.88)]);
+          tone.push(0.9, 0.8);
+        }
+        if (lit > 0) for (let i = 0; i < 8; i++) {
+          const b0 = -Math.PI / 2 + (i / 8) * Math.PI, b1 = -Math.PI / 2 + ((i + 1) / 8) * Math.PI, q = (1 - 2 * lit) * side, R = r * 0.76;
+          const o0 = W(Math.cos(b0) * R * side, Math.sin(b0) * R), o1 = W(Math.cos(b1) * R * side, Math.sin(b1) * R), i0 = W(Math.cos(b0) * R * q, Math.sin(b0) * R), i1 = W(Math.cos(b1) * R * q, Math.sin(b1) * R);
+          tris.push([o0, o1, i0], [o1, i1, i0]);
+          tone.push(1, 0.85);
+        }
       }
-      if (lit > 0) for (let i = 0; i < 8; i++) {
-        const b0 = -Math.PI / 2 + (i / 8) * Math.PI, b1 = -Math.PI / 2 + ((i + 1) / 8) * Math.PI, q = (1 - 2 * lit) * side, R = r * 0.76;
-        const o0 = W(Math.cos(b0) * R * side, Math.sin(b0) * R), o1 = W(Math.cos(b1) * R * side, Math.sin(b1) * R), i0 = W(Math.cos(b0) * R * q, Math.sin(b0) * R), i1 = W(Math.cos(b1) * R * q, Math.sin(b1) * R);
-        tris.push([o0, o1, i0], [o1, i1, i0]);
-        tone.push(1, 0.85);
+    }
+    if (marks === 'hours') for (let n = 0; n < 12; n++) {
+      // long bars at the quarters, short double bars in between, a small bell over each quarter
+      const a = (n / 12) * Math.PI * 2, W = (x: number, y: number) => { const rr = 0.775 + y; return [Math.cos(a) * rr - Math.sin(a) * x, 0, Math.sin(a) * rr + Math.cos(a) * x]; };
+      const quad = (x0: number, x1: number, y0: number, y1: number, b0: number, b1 = b0) => {
+        tris.push([W(x0 - b0, y0), W(x1 - b1, y1), W(x0 + b0, y0)], [W(x0 + b0, y0), W(x1 - b1, y1), W(x1 + b1, y1)]);
+        tone.push(1, 0.82);
+      };
+      if (n % 3) for (const x of [-0.028, 0.028]) quad(x, x, -0.06, 0.09, 0.011, 0.017);
+      else {
+        quad(0, 0, -0.145, -0.115, 0.115);
+        quad(0, 0, -0.105, 0.0, 0.092, 0.058);
+        quad(0, 0, 0.0, 0.055, 0.058, 0.022);
+        quad(0, 0, 0.075, 0.115, 0.018);
       }
     }
     add(tris, tone, 0.036);

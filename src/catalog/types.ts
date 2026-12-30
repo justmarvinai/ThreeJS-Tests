@@ -32,10 +32,16 @@ export type EventFx =
   | { fx: 'spikes'; t: number; at: Anchor; color: string; count?: number; radius?: number; size?: number; life?: number }
   /** glowing fissures in the ground */
   | { fx: 'cracks'; t: number; at: Anchor; color: string; radius?: number; life?: number; count?: number }
-  /** circle on the ground with the phases of the moon */
-  | { fx: 'sigil'; t: number; at: Anchor; color: string; radius?: number; life?: number }
+  /** circle on the ground with the phases of the moon or the hours of a church clock */
+  | { fx: 'sigil'; t: number; at: Anchor; color: string; radius?: number; life?: number; marks?: 'moon' | 'hours' }
   /** dart of light from `at` to `to` */
   | { fx: 'dart'; t: number; at: Anchor; to: Anchor; color: string; size?: number; life?: number; flight?: number }
+  /** rings of sound, one after the other; tilt 0 = flat, 90 = upright facing yaw, push = metres they travel along their axis */
+  | { fx: 'toll'; t: number; at: Anchor; color: string; radius?: number; life?: number; count?: number; gap?: number; yaw?: number; tilt?: number; push?: number }
+  /** shield in the shape of a bell, leaded panes in two colours */
+  | { fx: 'dome'; t: number; at: Anchor; color: string; accent?: string; radius?: number; height?: number; life?: number }
+  /** the ground tears open from `at` to `to`, molten inside; `flight` = seconds until it arrives */
+  | { fx: 'rift'; t: number; at: Anchor; to: Anchor; color: string; width?: number; life?: number; flight?: number; stone?: string }
   /** short light on everything around */
   | { fx: 'flash'; t: number; at: Anchor; color: string; intensity: number; distance?: number; life?: number }
   | { fx: 'shake'; t: number; amount?: number }
@@ -58,6 +64,7 @@ export interface AssetMeta {
   kind: AssetKind;
   style: string;
   status: AssetStatus;
+  /** date, with a time when several arrive on one day: the newest stands in the large niche */
   added: string;
   summary: string;
   tags: string[];

@@ -325,6 +325,7 @@ class Clip:
     springs: bool = True
     ground: bool = False   # lift the body whenever it would sink (falls, rolls, deaths)
     loose: tuple = ()      # bones (by prefix) that lie around on their own and do not carry the body
+    still: tuple = ()      # springs (by prefix of their first bone) that this clip moves by hand
     wind: Callable[[float], tuple] | None = None  # t -> acceleration, for springs with `sail`
 
 
@@ -448,6 +449,8 @@ def bake(rig: Rig, clip: Clip, springs: Sequence[Spring] = (), hulls=None) -> li
         poses.append(p)
     if clip.ground and hulls:
         _rest_on_ground(rig, poses, springs, hulls, skip=clip.loose)
+    if clip.still:
+        springs = [s for s in springs if not s.bones[0].startswith(tuple(clip.still))]
     if springs and clip.springs and n > 2:
         poses = _simulate(rig, poses, springs, clip.loop, clip.wind)
     return poses
